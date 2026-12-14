@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aparelho e alinhador · Raiz Odontologia</title>
+<meta name="description" content="Aparelho fixo ou alinhador transparente: veja em 3D os dentes andarem mês a mês até o lugar e agende a avaliação.">
+<link rel="icon" href="img/social/icone.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="img/social/icone-180.png">
+<meta name="theme-color" content="#F3F0EA">
+<link rel="canonical" href="https://xorume22.github.io/raiz-odontologia/aparelho.html">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Raiz Odontologia">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="Aparelho e alinhador · Raiz Odontologia">
+<meta property="og:description" content="Aparelho fixo ou alinhador transparente: veja em 3D os dentes andarem mês a mês até o lugar e agende a avaliação.">
+<meta property="og:url" content="https://xorume22.github.io/raiz-odontologia/aparelho.html">
+<meta property="og:image" content="https://xorume22.github.io/raiz-odontologia/img/social/previa.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+
+<header class="barra">
+  <a class="marca" href="index.html">Raiz Odontologia<small>Implante e reabilitação · São Paulo</small></a>
+  <div class="acoes">
+    <button class="bt" type="button" data-abre-menu aria-haspopup="dialog">Tratamentos</button>
+    <a class="bt cheio" href="#" data-zap="Olá, quero agendar uma avaliação para alinhar os dentes.">Agendar avaliação</a>
+  </div>
+</header>
+
+<main>
+  <!-- O MESMO ROSTO 3D: primeiro a pessoa arrasta o tempo e vê os dentes andarem; depois os 4 passos presos à rolagem -->
+  <section class="palco trat-palco" id="palco">
+    <div class="palco-fixo com-rosto perto" id="palcoFixo">
+      <figure class="rosto3d" id="rosto3d">
+        <div class="rosto3d-corpo">
+          <img class="r-pele" src="img/rosto-pele.webp" width="1080" height="1350" alt="Rosto de porcelana marfim, de olhos fechados e boca fechada">
+        </div>
+        <figcaption>Ilustração</figcaption>
+      </figure>
+
+      <div class="texto-palco">
+        <div class="bloco hero on" data-bloco="0">
+          <p class="trilha"><a href="index.html">Início</a> · Dentes alinhados</p>
+          <h1>Aparelho e alinhador</h1>
+          <p class="apoio">Os dois empurram os dentes devagar até o lugar. Muda o que fica na sua boca.</p>
+          <div class="controle">
+            <div class="troca" role="group" aria-label="Tipo de tratamento" id="tipo">
+              <button type="button" data-valor="aparelho" aria-pressed="true">Aparelho</button>
+              <button type="button" data-valor="alinhador" aria-pressed="false">Alinhador transparente</button>
+            </div>
+            <label class="faixa" for="tempo">
+              <span class="faixa-nome">Arraste e veja os dentes andarem</span>
+              <input type="range" id="tempo" min="0" max="100" value="0" step="1" aria-describedby="faixaTxt">
+              <span class="faixa-pontas" aria-hidden="true"><span>Começo</span><span>Fim</span></span>
+            </label>
+            <p class="faixa-txt" id="faixaTxt" aria-live="polite">Começo: os dentes como estão hoje.</p>
+            <a class="bt cheio" href="#" id="zapTipo" data-zap="Olá, quero agendar uma avaliação para aparelho.">Agendar avaliação de aparelho</a>
+          </div>
+        </div>
+        <div class="bloco parada" data-bloco="1">
+          <span class="contador">Passo 1 de 4</span>
+          <h2>Como estão hoje.</h2>
+          <p>Fotos, raio-X e um escaneamento da boca mostram a posição de cada dente e como a mordida fecha. O plano sai daí.</p>
+        </div>
+        <div class="bloco parada" data-bloco="2">
+          <span class="contador">Passo 2 de 4</span>
+          <h2>As peças.</h2>
+          <p class="so-aparelho">Um bráquete é colado em cada dente, sem broca e sem anestesia. Depois, o fio passa por todos eles.</p>
+          <p class="so-alinhador">As placas são feitas a partir do escaneamento, uma para cada etapa. Você encaixa e tira sozinho.</p>
+        </div>
+        <div class="bloco parada" data-bloco="3">
+          <span class="contador">Passo 3 de 4</span>
+          <h2>Mês a mês.</h2>
+          <p class="so-aparelho">Mais ou menos uma vez por mês você volta para ajustar o fio. A cada ajuste, os dentes andam um pouco.</p>
+          <p class="so-alinhador">Você troca de placa no prazo combinado e usa quase o dia todo. Ela só sai para comer e escovar.</p>
+        </div>
+        <div class="bloco parada" data-bloco="4">
+          <span class="contador">Passo 4 de 4</span>
+          <h2>O resultado fica.</h2>
+          <p>Quando os dentes chegam no lugar, o aparelho sai e entra a contenção. Ela pode ser um fio fino colado atrás dos dentes ou uma placa para dormir, e é o que segura o resultado.</p>
+        </div>
+      </div>
+      <ol class="barra-paradas" aria-hidden="true"><li><span></span></li><li><span></span></li><li><span></span></li><li><span></span></li></ol>
+    </div>
+  </section>
+
+  <section class="secao papel">
+    <h2>Aparelho ou alinhador?</h2>
+    <div class="para-quem">
+      <div><h3>Aparelho</h3><ul><li>Fica colado o tempo todo: não depende de lembrar de usar.</li><li>Aparece no sorriso. Existe a versão de cerâmica, da cor do dente.</li><li>Escovar dá mais trabalho.</li></ul></div>
+      <div><h3>Alinhador transparente</h3><ul><li>Quase não aparece.</li><li>Sai para comer e escovar.</li><li>Só funciona se ficar na boca quase o dia todo. Nem todo caso dá para fazer só com placas.</li></ul></div>
+    </div>
+  </section>
+
+  <section class="secao">
+    <h2>Vai doer?</h2>
+    <p class="lead">O que se sente é pressão, porque os dentes estão se mexendo. Costuma ser assim:</p>
+    <ol class="linha-tempo">
+      <li><b>Primeiros dias</b>Os dentes ficam sensíveis. Comida mole ajuda.</li>
+      <li><b>Depois de cada ajuste</b>Um ou dois dias de pressão. Com placa nova, o mesmo.</li>
+      <li><b>O resto do tempo</b>A maioria esquece que está usando.</li>
+    </ol>
+  </section>
+
+  <section class="secao papel">
+    <h2>Perguntas sobre aparelho.</h2>
+    <div class="faq">
+      <details><summary>Adulto pode usar?</summary><p>Pode. Os dentes de adulto também andam. O que conta mais é a saúde da gengiva e do osso.</p></details>
+      <details><summary>Quanto tempo leva?</summary><p>Depende de quanto os dentes precisam andar. O tempo do seu caso sai na avaliação, junto com o plano.</p></details>
+      <details><summary>Posso comer de tudo?</summary><p>Com aparelho, evite o que é muito duro ou grudento: solta o bráquete. Com alinhador, você tira a placa para comer e escova antes de pôr de volta.</p></details>
+      <details><summary>Depois que tira, os dentes voltam?</summary><p>Podem voltar se a contenção não for usada. Por isso ela faz parte do tratamento.</p></details>
+    </div>
+  </section>
+
+  <section class="secao fecho">
+    <h2>Comece mandando uma foto do sorriso.</h2>
+    <p class="lead">A mensagem já sai dizendo se é aparelho ou alinhador.</p>
+    <a class="bt cheio" href="#" id="zapFim" data-zap="Olá, quero agendar uma avaliação para aparelho.">Agendar avaliação</a>
+  </section>
+</main>
+
+<footer class="rodape">Raiz Odontologia é uma clínica fictícia. Site de demonstração, sem atendimento real.</footer>
+<a class="bt cheio zap-fixo" href="#" data-zap="Olá, quero agendar uma avaliação para alinhar os dentes.">Agendar avaliação</a>
+
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Tratamentos" hidden>
+  <button class="bt fechar" type="button">Fechar</button>
+  <nav class="menu-lista" aria-label="Tratamentos">
+    <div class="grupo" data-regiao="perdi"><h3>Perdi um ou mais dentes</h3><ul><li><a href="implante.html">Implante</a></li><li><a href="protocolo.html">Protocolo (todos os dentes fixos)</a></li><li><a href="protese.html">Prótese</a></li><li><a href="ponte.html">Ponte</a></li></ul></div>
+    <div class="grupo" data-regiao="alinhar"><h3>Quero dentes alinhados</h3><ul><li><a href="aparelho.html?tipo=alinhador">Alinhador transparente</a></li><li><a href="aparelho.html">Aparelho</a></li></ul></div>
+    <div class="grupo" data-regiao="cor"><h3>Quero mudar a cor ou o formato</h3><ul><li><a href="lentes.html">Lentes e facetas</a></li><li><a href="clareamento.html">Clareamento</a></li></ul></div>
+    <div class="grupo" data-regiao="dor"><h3>Estou com dor ou problema</h3><ul><li><a href="canal.html">Canal</a></li><li><a href="gengiva.html">Gengiva</a></li><li><a href="siso.html">Siso</a></li><li><a href="atm.html">ATM</a></li></ul></div>
+    <div class="grupo" data-regiao="familia"><h3>Para a família</h3><ul><li><a href="criancas.html">Crianças</a></li><li><a href="idosos.html">Idosos</a></li></ul></div>
+  </nav>
+  <div class="menu-maxilar maxilar-caixa"></div>
+</div>
+
+<script type="importmap">{ "imports": { "three": "./js/vendor/three/three.module.min.js" } }</script>
+<script type="module" src="js/rosto3d.js"></script>
+<script src="js/idiomas.js"></script>
+<script src="js/comum.js"></script>
+<script src="js/passos.js"></script>
+<script>
+(function () {
+  let tipo = new URLSearchParams(location.search).get("tipo") === "alinhador" ? "alinhador" : "aparelho";
+  const faixa = document.getElementById("tempo"), faixaTxt = document.getElementById("faixaTxt");
+  const zaps = [document.getElementById("zapTipo"), document.getElementById("zapFim")];
+  const peca = () => (tipo === "alinhador" ? { placa: 1 } : { braquete: 1, fio: 1 });
+
+  function estadoDe(k, q) {
+    const v = Math.round(faixa.value) / 100;
+    if (k === 0) return { ...peca(), alinha: v };                                       // a pessoa arrasta o tempo
+    if (k === 1) return q < 0.3 ? { torto: 1, labios: "contido" } : { torto: 1 };       // os lábios abrem e mostram como estão
+    if (k === 2) return tipo === "alinhador" ? { torto: 1, placa: 1 } : q < 0.45 ? { torto: 1, braquete: 1 } : { torto: 1, braquete: 1, fio: 1 };
+    if (k === 3) return { ...peca(), alinha: Math.round(Math.min(1, q / 0.9) * 50) / 50 }; // a rolagem é o tempo
+    return q < 0.6 ? { alinha: 1, placa: 1 } : { alinha: 1, recua: 1 };   // contenção: a placa para dormir encaixa nos dentes já alinhados
+  }
+  const passos = Passos.liga({ i: 2, estadoDe, qHero: 0.5 });
+
+  function texto() {
+    const v = +faixa.value;
+    faixa.style.setProperty("--v", v + "%");
+    faixaTxt.textContent = T(v < 8 ? "Começo: os dentes como estão hoje." : v < 92 ? "No meio do caminho: os dentes andam um pouco a cada mês." : tipo === "alinhador" ? "Fim: os dentes no lugar. Agora as placas param e entra a contenção." : "Fim: os dentes no lugar. Agora o aparelho sai e entra a contenção.");
+  }
+  faixa.addEventListener("input", () => { document.body.classList.add("mexeu"); texto(); passos.atualiza(); });
+
+  function poeTipo(t) {
+    tipo = t;
+    document.body.classList.toggle("modo-alinhador", t === "alinhador");
+    document.querySelectorAll("#tipo button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.valor === t)));
+    const msg = T(t === "alinhador" ? "Olá, quero agendar uma avaliação para alinhador transparente." : "Olá, quero agendar uma avaliação para aparelho.");
+    zaps.forEach((z) => (z.dataset.zap = msg));
+    zaps[0].textContent = T(t === "alinhador" ? "Agendar avaliação de alinhador" : "Agendar avaliação de aparelho");
+    texto(); passos.atualiza();
+  }
+  Passos.troca(document.getElementById("tipo"), poeTipo);
+  poeTipo(tipo);
+})();
+</script>
+</body>
+</html>

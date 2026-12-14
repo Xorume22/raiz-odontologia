@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  // no GitHub Pages esta página abre em qualquer endereço errado, até em pastas que não existem: os links partem da raiz do site
+  if (location.hostname.endsWith("github.io")) { const b = document.createElement("base"); b.href = "/" + location.pathname.split("/")[1] + "/"; document.head.appendChild(b); }
+</script>
+<title>Página não encontrada · Raiz Odontologia</title>
+<meta name="robots" content="noindex">
+<link rel="icon" href="img/social/icone.svg" type="image/svg+xml">
+<meta name="theme-color" content="#F3F0EA">
+<link rel="stylesheet" href="site.css">
+</head>
+<body class="barra-solida">
+
+<header class="barra">
+  <a class="marca" href="index.html">Raiz Odontologia<small>Implante e reabilitação · São Paulo</small></a>
+  <div class="acoes">
+    <button class="bt" type="button" data-abre-menu aria-haspopup="dialog">Tratamentos</button>
+    <a class="bt cheio" href="#" data-zap="Olá, quero agendar uma avaliação.">Agendar avaliação</a>
+  </div>
+</header>
+
+<main class="pagina-404">
+  <p class="numero-404" aria-hidden="true">404</p>
+  <h1>Esta página não existe.</h1>
+  <p>O endereço pode ter mudado. Escolha um tratamento ou volte para o início.</p>
+  <div class="acoes-404">
+    <a class="bt cheio" href="index.html">Voltar ao início</a>
+    <button class="bt" type="button" data-abre-menu aria-haspopup="dialog">Ver os tratamentos</button>
+  </div>
+</main>
+
+<footer class="rodape">Raiz Odontologia é uma clínica fictícia. Site de demonstração, sem atendimento real.</footer>
+
+<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Tratamentos" hidden>
+  <button class="bt fechar" type="button">Fechar</button>
+  <nav class="menu-lista" aria-label="Tratamentos">
+    <div class="grupo" data-regiao="perdi"><h3>Perdi um ou mais dentes</h3><ul><li><a href="implante.html">Implante</a></li><li><a href="protocolo.html">Protocolo (todos os dentes fixos)</a></li><li><a href="protese.html">Prótese</a></li><li><a href="ponte.html">Ponte</a></li></ul></div>
+    <div class="grupo" data-regiao="alinhar"><h3>Quero dentes alinhados</h3><ul><li><a href="aparelho.html?tipo=alinhador">Alinhador transparente</a></li><li><a href="aparelho.html">Aparelho</a></li></ul></div>
+    <div class="grupo" data-regiao="cor"><h3>Quero mudar a cor ou o formato</h3><ul><li><a href="lentes.html">Lentes e facetas</a></li><li><a href="clareamento.html">Clareamento</a></li></ul></div>
+    <div class="grupo" data-regiao="dor"><h3>Estou com dor ou problema</h3><ul><li><a href="canal.html">Canal</a></li><li><a href="gengiva.html">Gengiva</a></li><li><a href="siso.html">Siso</a></li><li><a href="atm.html">ATM</a></li></ul></div>
+    <div class="grupo" data-regiao="familia"><h3>Para a família</h3><ul><li><a href="criancas.html">Crianças</a></li><li><a href="idosos.html">Idosos</a></li></ul></div>
+  </nav>
+  <div class="menu-maxilar maxilar-caixa"></div>
+</div>
+
+<script src="js/idiomas.js"></script>
+<script src="js/comum.js"></script>
+</body>
+</html>

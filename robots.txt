@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://xorume22.github.io/raiz-odontologia/sitemap.xml
