@@ -17,11 +17,26 @@ const canvas = document.createElement("canvas");
 canvas.className = "r-canvas";
 canvas.setAttribute("aria-hidden", "true");
 corpo.prepend(canvas);
+// computador sem placa de vídeo (ou sem driver): o navegador desenha o 3D no processador e trava.
+// Nesse caso o rosto continua ao vivo, mas com menos pixels, sem suavizar bordas e a 30 quadros por segundo
+const LEVE = (() => {
+  if (/[?&]leve\b/.test(location.search)) return true;
+  try {
+    const c = document.createElement("canvas").getContext("webgl2") || document.createElement("canvas").getContext("webgl");
+    const e = c && c.getExtension("WEBGL_debug_renderer_info");
+    const nome = e ? c.getParameter(e.UNMASKED_RENDERER_WEBGL) : "";
+    const perde = c && c.getExtension("WEBGL_lose_context"); if (perde) perde.loseContext();
+    return /SwiftShader|Basic Render|llvmpipe|softpipe|Software/i.test(nome);
+  } catch (e) { return false; }
+})();
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, stencil: true, powerPreference: "high-performance" });
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: !LEVE, alpha: true, stencil: true, powerPreference: "high-performance" });
 } catch (err) { canvas.remove(); throw err; } // sem WebGL: fica a imagem parada
-renderer.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 760 ? 1.4 : 1.75));
+// teto de pixels por quadro: tela ultralarga ou 4K não pode multiplicar o trabalho sem limite
+const TETO_PX = LEVE ? 300000 : 2400000;
+let escala = 1;   // cai sozinha se os quadros ficarem lentos (ver "ritmo" no laço)
+const razao = (w, h) => Math.max(0.3, Math.min(Math.min(devicePixelRatio, innerWidth < 760 ? 1.4 : 1.75), Math.sqrt(TETO_PX / (w * h))) * escala);
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.autoClear = false;
@@ -742,6 +757,7 @@ addEventListener("pointermove", (ev) => { mx = (ev.clientX / innerWidth) * 2 - 1
 function ajusta() {
   const r = corpo.getBoundingClientRect();
   const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+  renderer.setPixelRatio(razao(w, h));
   renderer.setSize(w, h, false);
   cam.aspect = w / h; cam.updateProjectionMatrix();
   camMascara.left = -w / 2; camMascara.right = w / 2; camMascara.top = h / 2; camMascara.bottom = -h / 2; camMascara.updateProjectionMatrix();
@@ -759,10 +775,22 @@ let raioLente = 0;
 const caixaFio = new THREE.Box3(), clique = { placa: 0, coroa: 0, protese: 0 };
 fixo.classList.add("vivo");
 
+// ritmo: mede o tempo entre quadros desenhados; se a média passar de 40 ms, desenha com menos pixels (até 30% do normal)
+const ritmo = { soma: 0, n: 0, ult: 0 };
 function quadro(t) {
   requestAnimationFrame(quadro);
+  if (LEVE && t - ritmo.ult < 30) return;   // sem placa de vídeo: no máximo ~30 quadros por segundo, sobra processador para a rolagem
+  if (visivel && ritmo.ult && document.visibilityState === "visible") {
+    const gasto = t - ritmo.ult;
+    if (gasto < 500) { ritmo.soma += gasto; ritmo.n++; }
+    if (ritmo.n >= 30) {
+      if (ritmo.soma / ritmo.n > 40 && escala > 0.35) { escala = Math.max(0.3, escala * 0.75); ajusta(); }
+      ritmo.soma = 0; ritmo.n = 0;
+    }
+  }
+  ritmo.ult = t;
   relogio.update(t);
-  if (!visivel) return;
+  if (!visivel) { ritmo.ult = 0; return; }
   const dt = Math.min(0.05, relogio.getDelta());
   const k = calmo ? 1 : 1 - Math.exp(-dt * 4.5 * (window.__lento ?? 1)); // __lento: só para conferência (câmera lenta)
   if (cicloATM) alvo.abre = 0.5 - 0.5 * Math.cos((t / 1000) * Math.PI * 2 / 3.6);   // ATM: um ciclo a cada 3,6 s
