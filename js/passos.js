@@ -8,6 +8,16 @@
 
   window.Passos = {
     info,
+    /* lista em ordem numérica (FDI): 11–17 e 21–27 em cima, 31–37 e 41–47 embaixo.
+       Quadrante 1 = Sup_E, 2 = Sup_D, 3 = Inf_D, 4 = Inf_E (no modelo, "E" é o lado direito do paciente) */
+    ordemNumerica() {
+      const o = [];
+      for (const [arco, k] of [["Sup_E", 1], ["Sup_D", 2], ["|"], ["Inf_D", 3], ["Inf_E", 4]]) {
+        if (arco === "|") { o.push("|"); continue; }
+        for (let n = 1; n <= 7; n++) o.push(arco + n);
+      }
+      return o;
+    },
     /* i: qual câmera/estado do 3D usar (2 aparelho, 3 lentes, 4 canal); estadoDe(k, q) devolve o estado; qHero: giro da câmera na primeira tela */
     liga({ i, estadoDe, topo = 0.2, n = 4, qHero = 0, escuro = (e) => !!e.raiox, aoTrocar }) {
       const palco = document.getElementById("palco"), fixo = document.getElementById("palcoFixo");
@@ -40,12 +50,7 @@
 
     /* lista de dentes (odontograma) ligada ao 3D: tocar no número ou no dente marca; passar o mouse acende */
     odonto(el) {
-      const ordem = [];
-      for (let k = 7; k >= 1; k--) ordem.push("Sup_E" + k);
-      for (let k = 1; k <= 7; k++) ordem.push("Sup_D" + k);
-      ordem.push("|");
-      for (let k = 7; k >= 1; k--) ordem.push("Inf_E" + k);
-      for (let k = 1; k <= 7; k++) ordem.push("Inf_D" + k);
+      const ordem = Passos.ordemNumerica();
       const botoes = {};
       const avisa = (tipo, d) => () => document.dispatchEvent(new CustomEvent(tipo, { detail: d }));
       for (const nome of ordem) {

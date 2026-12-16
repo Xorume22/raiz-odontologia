@@ -217,6 +217,7 @@
       q(".dente").forEach((d) => d.classList.toggle("aceso", !!reg && reg.includes(d.dataset.id)));
       setLabios(e.labios || "fechado");
       lenteOn = !!e.lente; raioAlvo = lenteOn ? 92 : 0;
+      ligaLaco();
       foco(e.foco || "geral");
     }
 
@@ -252,14 +253,17 @@
         alvo.style.setProperty("--ry", ((ev.clientX / innerWidth - 0.5) * 10).toFixed(2) + "deg");
       });
     }
+    // o laço só roda enquanto a lente está aberta (ou fechando): parado, não gasta quadro nenhum
+    let rodando = false;
     function laco(t) {
       if (performance.now() - mexeu > 1600) { tLente = t / 1000; alvoLente = [300 + Math.cos(tLente * 0.7) * 90, 430 + Math.sin(tLente * 1.1) * 40]; }
       posLente = posLente.map((v, i) => v + (alvoLente[i] - v) * 0.12);
       raioL += (raioAlvo - raioL) * 0.12;
       lente.setAttribute("cx", posLente[0].toFixed(1)); lente.setAttribute("cy", posLente[1].toFixed(1)); lente.setAttribute("r", Math.max(0, raioL).toFixed(1));
-      requestAnimationFrame(laco);
+      rodando = lenteOn || raioL > 0.5;
+      if (rodando) requestAnimationFrame(laco); else lente.setAttribute("r", "0");
     }
-    requestAnimationFrame(laco);
+    function ligaLaco() { if (!rodando && (lenteOn || raioL > 0.5)) { rodando = true; requestAnimationFrame(laco); } }
 
     estado(opts.estado || {});
     return { svg, estado };
@@ -338,4 +342,16 @@
     bt.setAttribute("aria-pressed", String(!off));
     bt.textContent = T_(off ? "Notas do esboço: desligadas" : "Notas do esboço: ligadas");
   });
+})();
+
+/* entrada das seções marcadas com .revela: aparecem quando entram na tela (uma vez só) */
+(function () {
+  const els = document.querySelectorAll(".revela");
+  if (!els.length) return;
+  if (!("IntersectionObserver" in window)) { els.forEach((e) => e.classList.add("visto")); return; }
+  document.documentElement.classList.add("js");
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (e.isIntersecting) { e.target.classList.add("visto"); io.unobserve(e.target); }
+  }), { rootMargin: "0px 0px -12% 0px" });
+  els.forEach((e) => io.observe(e));
 })();
