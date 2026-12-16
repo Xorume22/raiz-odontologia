@@ -19,7 +19,7 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="site.css">
+<link rel="stylesheet" href="site.css?v=20261216b">
 <!-- com WebGL a ilustração parada não aparece: o rosto 3D nasce sozinho. Se em 12 s o 3D não chegar, a ilustração volta -->
 <script>if(window.WebGLRenderingContext){var h=document.documentElement,volta=function(){if(!document.querySelector(".vivo"))h.classList.remove("tem3d")};h.classList.add("tem3d","abrindo");setTimeout(volta,25000);setTimeout(function(){if(!document.querySelector(".tela-carga"))h.classList.remove("abrindo")},4000);addEventListener("error",function(e){if(/rosto3d|three|GLTF|module specifier|WebGL/i.test((e.filename||"")+" "+(e.message||"")))volta()})}</script>
 <!-- o modelo (1,5 MB) e o three começam a baixar já, junto com a página, sem esperar um script chamar o outro -->
@@ -29,7 +29,7 @@
 <script type="importmap">{ "imports": { "three": "./js/vendor/three/three.module.min.js" } }</script>
 <link rel="modulepreload" href="js/vendor/three/three.module.min.js">
 <link rel="modulepreload" href="js/vendor/three/three.core.min.js">
-<link rel="modulepreload" href="js/rosto3d.js">
+<link rel="modulepreload" href="js/rosto3d.js?v=20261216b">
 <!-- os complementos do three também vêm adiantados: antes só eram pedidos depois que o rosto3d.js chegava (uma volta a mais na rede) -->
 <link rel="modulepreload" href="js/vendor/three/addons/loaders/GLTFLoader.js">
 <link rel="modulepreload" href="js/vendor/three/addons/libs/meshopt_decoder.module.js">
@@ -38,7 +38,7 @@
 </head>
 <body>
 <!-- tela de carregamento com o jogo do dentinho (fecha sozinha quando o 3D fica pronto) -->
-<script src="js/carregando.js"></script>
+<script src="js/carregando.js?v=20261216b"></script>
 
 <header class="barra">
   <a class="marca" href="index.html">Raiz Odontologia<small>Implante e reabilitação · São Paulo</small></a>
@@ -146,10 +146,10 @@
 <a class="bt cheio zap-fixo" href="#" data-zap="Olá, quero agendar uma avaliação do siso.">Agendar avaliação</a>
 
 
-<script type="module" src="js/rosto3d.js"></script>
-<script src="js/idiomas.js"></script>
-<script src="js/comum.js"></script>
-<script src="js/passos.js"></script>
+<script type="module" src="js/rosto3d.js?v=20261216b"></script>
+<script src="js/idiomas.js?v=20261216b"></script>
+<script src="js/comum.js?v=20261216b"></script>
+<script src="js/passos.js?v=20261216b"></script>
 <script>
 (function () {
   let incluso = true;
