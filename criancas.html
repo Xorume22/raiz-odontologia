@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dentista para crianças · Raiz Odontologia</title>
-<meta name="description" content="Dentista para crianças: arraste a idade e veja em 3D os dentes de leite darem lugar aos permanentes. Cuidados em casa por idade.">
+<meta name="description" content="Dentista para crianças: primeira consulta, a troca dos dentes de leite pelos permanentes e os cuidados em casa para cada idade.">
 <link rel="icon" href="img/social/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/social/icone-180.png">
 <meta name="theme-color" content="#F3F0EA">
@@ -13,7 +13,7 @@
 <meta property="og:site_name" content="Raiz Odontologia">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Dentista para crianças · Raiz Odontologia">
-<meta property="og:description" content="Dentista para crianças: arraste a idade e veja em 3D os dentes de leite darem lugar aos permanentes. Cuidados em casa por idade.">
+<meta property="og:description" content="Dentista para crianças: primeira consulta, a troca dos dentes de leite pelos permanentes e os cuidados em casa para cada idade.">
 <meta property="og:url" content="https://xorume22.github.io/raiz-odontologia/criancas.html">
 <meta property="og:image" content="https://xorume22.github.io/raiz-odontologia/img/social/previa.jpg">
 <meta property="og:image:width" content="1200">
@@ -21,67 +21,32 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="site.css">
 </head>
-<body>
+<body class="pagina-texto">
 
 <header class="barra">
   <a class="marca" href="index.html">Raiz Odontologia<small>Implante e reabilitação · São Paulo</small></a>
   <div class="acoes">
-    <button class="bt" type="button" data-abre-menu aria-haspopup="dialog">Tratamentos</button>
+    <a class="bt" href="tratamentos.html">Tratamentos</a>
     <a class="bt cheio" href="#" data-zap="Olá, quero agendar uma consulta para meu filho ou minha filha.">Agendar consulta</a>
   </div>
 </header>
 
 <main>
-  <!-- O MESMO ROSTO 3D: a família arrasta a idade e vê os dentes de leite darem lugar aos permanentes, na ordem real -->
-  <section class="palco trat-palco" id="palco">
-    <div class="palco-fixo com-rosto perto" id="palcoFixo">
-      <figure class="rosto3d" id="rosto3d">
-        <div class="rosto3d-corpo">
-          <img class="r-pele" src="img/rosto-pele.webp" width="1080" height="1350" alt="Rosto de porcelana marfim, de olhos fechados e boca fechada">
-        </div>
-        <figcaption>Ilustração</figcaption>
-      </figure>
-
-      <div class="texto-palco">
-        <div class="bloco hero on" data-bloco="0">
-          <p class="trilha"><a href="index.html">Início</a> · Para a família · Crianças</p>
-          <h1>Dentes de leite, com calma</h1>
-          <p class="apoio">Eles guardam o lugar dos permanentes. Arraste a idade e veja a troca acontecer, na ordem em que costuma ser.</p>
-          <div class="controle">
-            <label class="faixa" for="idade">
-              <span class="faixa-nome">Idade</span>
-              <input type="range" id="idade" min="3" max="12" value="3" step="0.1" aria-describedby="faixaTxt">
-              <span class="faixa-pontas" aria-hidden="true"><span>3 anos</span><span>12 anos</span></span>
-            </label>
-            <p class="faixa-txt" id="faixaTxt" aria-live="polite">3 anos: os 20 dentes de leite já nasceram.</p>
-            <a class="bt cheio" href="#" id="zapTopo" data-zap="Olá, quero agendar uma consulta para meu filho ou minha filha.">Agendar consulta infantil</a>
-          </div>
-        </div>
-        <div class="bloco parada" data-bloco="1">
-          <span class="contador">Passo 1 de 4</span>
-          <h2>A primeira consulta.</h2>
-          <p>Leve quando nascer o primeiro dente, ou até o primeiro aniversário. A criança conhece a cadeira sem pressa, e os pais aprendem a escovar.</p>
-        </div>
-        <div class="bloco parada" data-bloco="2">
-          <span class="contador">Passo 2 de 4</span>
-          <h2>Os que vêm por baixo.</h2>
-          <p>No raio-X, os dentes permanentes já estão no osso, esperando a vez embaixo dos de leite. Por isso cuidar do dente de leite importa.</p>
-        </div>
-        <div class="bloco parada" data-bloco="3">
-          <span class="contador">Passo 3 de 4</span>
-          <h2>A troca.</h2>
-          <p>Por volta dos 6 anos nasce o primeiro molar permanente, atrás dos de leite, sem nenhum cair. Depois vêm os da frente. A troca vai até uns 12 anos.</p>
-        </div>
-        <div class="bloco parada" data-bloco="4">
-          <span class="contador">Passo 4 de 4</span>
-          <h2>A prevenção.</h2>
-          <p>Revisão a cada seis meses, flúor e selante nos molares quando o dentista indicar. É o que evita a broca.</p>
-        </div>
-      </div>
-      <ol class="barra-paradas" aria-hidden="true"><li><span></span></li><li><span></span></li><li><span></span></li><li><span></span></li></ol>
+  <section class="texto-topo">
+    <p class="trilha"><a href="index.html">Início</a> · <a href="tratamentos.html">Tratamentos</a> · Crianças</p>
+    <h1>Dentes de leite, com calma</h1>
+    <p class="apoio">Eles guardam o lugar dos permanentes. Aqui está o que acontece em cada idade e o que fazer em casa.</p>
+    <div class="botoes">
+      <a class="bt cheio" href="#" data-zap="Olá, quero agendar uma consulta para meu filho ou minha filha.">Agendar consulta infantil</a>
+      <a class="bt" href="tratamentos.html">Ver os tratamentos</a>
     </div>
+    <ol class="passos-texto">
+      <li><h3>A primeira consulta</h3><p>Leve quando nascer o primeiro dente, ou até o primeiro aniversário. A criança conhece a cadeira sem pressa, e os pais aprendem a escovar.</p></li>
+      <li><h3>Os que vêm por baixo</h3><p>No raio-X, os dentes permanentes já estão no osso, esperando a vez embaixo dos de leite. Por isso cuidar do dente de leite importa.</p></li>
+      <li><h3>A troca</h3><p>Por volta dos 6 anos nasce o primeiro molar permanente, atrás dos de leite, sem nenhum cair. Depois vêm os da frente. A troca vai até uns 12 anos.</p></li>
+      <li><h3>A prevenção</h3><p>Revisão a cada seis meses, flúor e selante nos molares quando o dentista indicar. É o que evita a broca.</p></li>
+    </ol>
   </section>
-
   <section class="secao papel">
     <h2>Em casa, por idade.</h2>
     <div class="para-quem tres">
@@ -123,54 +88,15 @@
     <h2>Comece contando a idade e o que você notou.</h2>
     <p class="lead">Se é a primeira consulta, diga isso também. A mensagem já sai dizendo que é para criança.</p>
     <a class="bt cheio" href="#" id="zapFim" data-zap="Olá, quero agendar uma consulta para meu filho ou minha filha.">Agendar consulta infantil</a>
+    <a class="bt" href="tratamentos.html">Ver outros tratamentos</a>
   </section>
 </main>
 
 <footer class="rodape">Raiz Odontologia é uma clínica fictícia. Site de demonstração, sem atendimento real.</footer>
 <a class="bt cheio zap-fixo" href="#" data-zap="Olá, quero agendar uma consulta para meu filho ou minha filha.">Agendar consulta</a>
 
-<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Tratamentos" hidden>
-  <button class="bt fechar" type="button">Fechar</button>
-  <nav class="menu-lista" aria-label="Tratamentos">
-    <div class="grupo" data-regiao="perdi"><h3>Perdi um ou mais dentes</h3><ul><li><a href="implante.html">Implante</a></li><li><a href="protocolo.html">Protocolo (todos os dentes fixos)</a></li><li><a href="protese.html">Prótese</a></li><li><a href="ponte.html">Ponte</a></li></ul></div>
-    <div class="grupo" data-regiao="alinhar"><h3>Quero dentes alinhados</h3><ul><li><a href="aparelho.html?tipo=alinhador">Alinhador transparente</a></li><li><a href="aparelho.html">Aparelho</a></li></ul></div>
-    <div class="grupo" data-regiao="cor"><h3>Quero mudar a cor ou o formato</h3><ul><li><a href="lentes.html">Lentes e facetas</a></li><li><a href="clareamento.html">Clareamento</a></li></ul></div>
-    <div class="grupo" data-regiao="dor"><h3>Estou com dor ou problema</h3><ul><li><a href="canal.html">Canal</a></li><li><a href="gengiva.html">Gengiva</a></li><li><a href="siso.html">Siso</a></li><li><a href="atm.html">ATM</a></li></ul></div>
-    <div class="grupo" data-regiao="familia"><h3>Para a família</h3><ul><li><a href="criancas.html">Crianças</a></li><li><a href="idosos.html">Idosos</a></li></ul></div>
-  </nav>
-  <div class="menu-maxilar maxilar-caixa"></div>
-</div>
 
-<script type="importmap">{ "imports": { "three": "./js/vendor/three/three.module.min.js" } }</script>
-<script type="module" src="js/rosto3d.js"></script>
 <script src="js/idiomas.js"></script>
 <script src="js/comum.js"></script>
-<script src="js/passos.js"></script>
-<script>
-(function () {
-  const faixa = document.getElementById("idade"), faixaTxt = document.getElementById("faixaTxt");
-  const fracao = (anos) => (anos - 3) / 9;   // 3 anos = 0, 12 anos = 1 (o mesmo relógio do rosto 3D)
-  const C = { crianca: 1 };
-  function estadoDe(k, q) {
-    if (k === 0) return { ...C, idade: Math.round(fracao(+faixa.value) * 100) / 100 };
-    if (k === 1) return { ...C, idade: 0 };                                                 // os 20 de leite
-    if (k === 2) return { ...C, idade: 0, raiox: 1 };                                       // os germes no osso
-    if (k === 3) return { ...C, idade: Math.round(Math.min(1, q / 0.9) * 100) / 100, raiox: 1 };   // a rolagem é a idade
-    return q < 0.5 ? { ...C, idade: 0.3 } : { ...C, idade: 0.3, recua: 1 };
-  }
-  const passos = Passos.liga({ i: 1, estadoDe });
-  function texto() {
-    const a = +faixa.value;
-    faixa.style.setProperty("--v", ((a - 3) / 9) * 100 + "%");
-    faixaTxt.textContent = T(
-      a < 5.6 ? "{a} anos: os 20 dentes de leite já nasceram." :
-      a < 8 ? "{a} anos: nasce o primeiro molar permanente e trocam os da frente." :
-      a < 10.5 ? "{a} anos: dentição mista, metade de leite e metade permanente." :
-      "{a} anos: caem os últimos de leite e nasce o segundo molar.", { a: Math.floor(a) });
-  }
-  faixa.addEventListener("input", () => { document.body.classList.add("mexeu"); texto(); passos.atualiza(); });
-  texto();
-})();
-</script>
 </body>
 </html>

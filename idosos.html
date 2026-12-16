@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Dentista para idosos · Raiz Odontologia</title>
-<meta name="description" content="Dentista para idosos: ponte, protocolo fixo ou prótese de tirar e pôr. Veja cada caso em 3D e agende a avaliação.">
+<meta name="description" content="Dentista para idosos: ponte, protocolo fixo ou prótese de tirar e pôr. Veja o que costuma servir em cada caso e agende a avaliação.">
 <link rel="icon" href="img/social/icone.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="img/social/icone-180.png">
 <meta name="theme-color" content="#F3F0EA">
@@ -13,7 +13,7 @@
 <meta property="og:site_name" content="Raiz Odontologia">
 <meta property="og:locale" content="pt_BR">
 <meta property="og:title" content="Dentista para idosos · Raiz Odontologia">
-<meta property="og:description" content="Dentista para idosos: ponte, protocolo fixo ou prótese de tirar e pôr. Veja cada caso em 3D e agende a avaliação.">
+<meta property="og:description" content="Dentista para idosos: ponte, protocolo fixo ou prótese de tirar e pôr. Veja o que costuma servir em cada caso e agende a avaliação.">
 <meta property="og:url" content="https://xorume22.github.io/raiz-odontologia/idosos.html">
 <meta property="og:image" content="https://xorume22.github.io/raiz-odontologia/img/social/previa.jpg">
 <meta property="og:image:width" content="1200">
@@ -21,68 +21,41 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="site.css">
 </head>
-<body>
+<body class="pagina-texto">
 
 <header class="barra">
   <a class="marca" href="index.html">Raiz Odontologia<small>Implante e reabilitação · São Paulo</small></a>
   <div class="acoes">
-    <button class="bt" type="button" data-abre-menu aria-haspopup="dialog">Tratamentos</button>
+    <a class="bt" href="tratamentos.html">Tratamentos</a>
     <a class="bt cheio" href="#" data-zap="Olá, quero agendar uma avaliação para uma pessoa idosa.">Agendar avaliação</a>
   </div>
 </header>
 
 <main>
-  <!-- O MESMO ROSTO 3D: a família escolhe o caso e vê a solução que costuma servir; depois os 4 passos do cuidado -->
-  <section class="palco trat-palco" id="palco">
-    <div class="palco-fixo com-rosto perto" id="palcoFixo">
-      <figure class="rosto3d" id="rosto3d">
-        <div class="rosto3d-corpo">
-          <img class="r-pele" src="img/rosto-pele.webp" width="1080" height="1350" alt="Rosto de porcelana marfim, de olhos fechados e boca fechada">
-        </div>
-        <figcaption>Ilustração</figcaption>
-      </figure>
-
-      <div class="texto-palco">
-        <div class="bloco hero on" data-bloco="0">
-          <p class="trilha"><a href="index.html">Início</a> · Para a família · Idosos</p>
-          <h1>Dentes firmes depois dos 60</h1>
-          <p class="apoio">Para mastigar bem, falar sem medo e sorrir de novo. Escolha o caso e veja o tratamento que costuma servir.</p>
-          <div class="controle">
-            <p class="faixa-nome" id="casoTitulo">Qual é o caso?</p>
-            <div class="troca troca-coluna" role="group" aria-labelledby="casoTitulo" id="caso">
-              <button type="button" data-valor="poucos" aria-pressed="true">Faltam um ou poucos dentes</button>
-              <button type="button" data-valor="fixo" aria-pressed="false">Faltam todos, quero fixo</button>
-              <button type="button" data-valor="tira" aria-pressed="false">Faltam todos, prefiro tirar e pôr</button>
-            </div>
-            <p class="faixa-txt" id="casoTxt" aria-live="polite">Ponte ou implante: o dente novo fica fixo, ao lado dos que ficaram.</p>
-            <a class="bt cheio" href="#" id="zapTopo" data-zap="Olá, quero agendar uma avaliação para uma pessoa idosa. Faltam um ou poucos dentes.">Agendar avaliação</a>
-          </div>
-        </div>
-        <div class="bloco parada" data-bloco="1">
-          <span class="contador">Passo 1 de 4</span>
-          <h2>Primeiro, a saúde.</h2>
-          <p>Antes de qualquer tratamento, o dentista quer saber dos remédios, da pressão, da diabetes e de anticoagulantes. Traga a lista ou a receita.</p>
-        </div>
-        <div class="bloco parada" data-bloco="2">
-          <span class="contador">Passo 2 de 4</span>
-          <h2>A gengiva e o osso.</h2>
-          <p>Gengiva inflamada é tratada antes de tudo. Boca seca, comum com alguns remédios, também entra na conta.</p>
-        </div>
-        <div class="bloco parada" data-bloco="3">
-          <span class="contador">Passo 3 de 4</span>
-          <h2>O tratamento.</h2>
-          <p id="passoTxt">Ponte ou implante, conforme os dentes que ficaram e o osso. O plano é explicado à pessoa e a quem a acompanha.</p>
-        </div>
-        <div class="bloco parada" data-bloco="4">
-          <span class="contador">Passo 4 de 4</span>
-          <h2>O acompanhamento.</h2>
-          <p>Uma revisão a cada poucos meses confere o encaixe, a gengiva e a limpeza. Se a pessoa tem dificuldade com a escova, o dentista mostra como ajudar.</p>
-        </div>
+  <section class="texto-topo">
+    <p class="trilha"><a href="index.html">Início</a> · <a href="tratamentos.html">Tratamentos</a> · Idosos</p>
+    <h1>Dentes firmes depois dos 60</h1>
+    <p class="apoio">Para mastigar bem, falar sem medo e sorrir de novo. Escolha o caso e veja o tratamento que costuma servir.</p>
+    <div class="controle">
+      <p class="faixa-nome" id="casoTitulo">Qual é o caso?</p>
+      <div class="troca troca-coluna" role="group" aria-labelledby="casoTitulo" id="caso">
+        <button type="button" data-valor="poucos" aria-pressed="true">Faltam um ou poucos dentes</button>
+        <button type="button" data-valor="fixo" aria-pressed="false">Faltam todos, quero fixo</button>
+        <button type="button" data-valor="tira" aria-pressed="false">Faltam todos, prefiro tirar e pôr</button>
       </div>
-      <ol class="barra-paradas" aria-hidden="true"><li><span></span></li><li><span></span></li><li><span></span></li><li><span></span></li></ol>
+      <p class="faixa-txt" id="casoTxt" aria-live="polite">Ponte ou implante: o dente novo fica fixo, ao lado dos que ficaram.</p>
+      <div class="botoes">
+        <a class="bt cheio" href="#" id="zapTopo" data-zap="Olá, quero agendar uma avaliação para uma pessoa idosa. Faltam um ou poucos dentes.">Agendar avaliação</a>
+        <a class="bt" href="tratamentos.html">Ver os tratamentos</a>
+      </div>
     </div>
+    <ol class="passos-texto">
+      <li><h3>Primeiro, a saúde</h3><p>Antes de qualquer tratamento, o dentista quer saber dos remédios, da pressão, da diabetes e de anticoagulantes. Traga a lista ou a receita.</p></li>
+      <li><h3>A gengiva e o osso</h3><p>Gengiva inflamada é tratada antes de tudo. Boca seca, comum com alguns remédios, também entra na conta.</p></li>
+      <li><h3>O tratamento</h3><p id="passoTxt">Ponte ou implante, conforme os dentes que ficaram e o osso. O plano é explicado à pessoa e a quem a acompanha.</p></li>
+      <li><h3>O acompanhamento</h3><p>Uma revisão a cada poucos meses confere o encaixe, a gengiva e a limpeza. Se a pessoa tem dificuldade com a escova, o dentista mostra como ajudar.</p></li>
+    </ol>
   </section>
-
   <section class="secao papel">
     <h2>As três saídas, lado a lado.</h2>
     <div class="para-quem tres">
@@ -124,41 +97,20 @@
     <h2>Comece contando o caso.</h2>
     <p class="lead">Pode ser a própria pessoa ou alguém da família. A mensagem já sai dizendo o que falta.</p>
     <a class="bt cheio" href="#" id="zapFim" data-zap="Olá, quero agendar uma avaliação para uma pessoa idosa. Faltam um ou poucos dentes.">Agendar avaliação</a>
+    <a class="bt" href="tratamentos.html">Ver outros tratamentos</a>
   </section>
 </main>
 
 <footer class="rodape">Raiz Odontologia é uma clínica fictícia. Site de demonstração, sem atendimento real.</footer>
 <a class="bt cheio zap-fixo" href="#" data-zap="Olá, quero agendar uma avaliação para uma pessoa idosa.">Agendar avaliação</a>
 
-<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Tratamentos" hidden>
-  <button class="bt fechar" type="button">Fechar</button>
-  <nav class="menu-lista" aria-label="Tratamentos">
-    <div class="grupo" data-regiao="perdi"><h3>Perdi um ou mais dentes</h3><ul><li><a href="implante.html">Implante</a></li><li><a href="protocolo.html">Protocolo (todos os dentes fixos)</a></li><li><a href="protese.html">Prótese</a></li><li><a href="ponte.html">Ponte</a></li></ul></div>
-    <div class="grupo" data-regiao="alinhar"><h3>Quero dentes alinhados</h3><ul><li><a href="aparelho.html?tipo=alinhador">Alinhador transparente</a></li><li><a href="aparelho.html">Aparelho</a></li></ul></div>
-    <div class="grupo" data-regiao="cor"><h3>Quero mudar a cor ou o formato</h3><ul><li><a href="lentes.html">Lentes e facetas</a></li><li><a href="clareamento.html">Clareamento</a></li></ul></div>
-    <div class="grupo" data-regiao="dor"><h3>Estou com dor ou problema</h3><ul><li><a href="canal.html">Canal</a></li><li><a href="gengiva.html">Gengiva</a></li><li><a href="siso.html">Siso</a></li><li><a href="atm.html">ATM</a></li></ul></div>
-    <div class="grupo" data-regiao="familia"><h3>Para a família</h3><ul><li><a href="criancas.html">Crianças</a></li><li><a href="idosos.html">Idosos</a></li></ul></div>
-  </nav>
-  <div class="menu-maxilar maxilar-caixa"></div>
-</div>
 
-<script type="importmap">{ "imports": { "three": "./js/vendor/three/three.module.min.js" } }</script>
-<script type="module" src="js/rosto3d.js"></script>
 <script src="js/idiomas.js"></script>
 <script src="js/comum.js"></script>
 <script src="js/passos.js"></script>
 <script>
 (function () {
   let caso = "poucos";
-  // o resultado de cada caso, com as peças que já existem no rosto 3D
-  const RESULTADO = {
-    poucos: { vao: 1, prepara: 1, ponte: 1 },
-    fixo: { arcada: "Sup", pinos: 1, protese: 1 },
-    tira: { arcada: "Sup", protese: 1, base: 1 },
-  };
-  // na primeira tela cada caso mostra o que tem de próprio: a ponte, os pinos do protocolo, a base rosa da prótese
-  const HERO = { poucos: RESULTADO.poucos, fixo: { arcada: "Sup", pinos: 1, vepele: 1 }, tira: { arcada: "Sup", protese: 1, base: 1, vepele: 1 } };
-  const ANTES = { poucos: { vao: 1 }, fixo: { arcada: "Sup", raiox: 1 }, tira: { arcada: "Sup", vepele: 1 } };
   const TXT = {
     poucos: "Ponte ou implante: o dente novo fica fixo, ao lado dos que ficaram.",
     fixo: "Protocolo: todos os dentes de cima numa peça só, presa em implantes.",
@@ -176,21 +128,11 @@
   };
   const zaps = [document.getElementById("zapTopo"), document.getElementById("zapFim")];
 
-  function estadoDe(k, q) {
-    if (k === 0) return HERO[caso];
-    if (k === 1) return { labios: "sorriso" };                                          // a pessoa, de frente
-    if (k === 2) return { vepele: 1, inflama: Math.round(100 * Math.max(0, 0.7 - q)) / 100 };   // a gengiva desinflama
-    if (k === 3) return q < 0.4 ? ANTES[caso] : RESULTADO[caso];                        // antes, depois o tratamento
-    return q < 0.5 ? RESULTADO[caso] : { ...RESULTADO[caso], recua: 1 };
-  }
-  const passos = Passos.liga({ i: 1, estadoDe });
-
   function atualiza() {
     document.querySelectorAll("#caso button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.valor === caso)));
     document.getElementById("casoTxt").textContent = T(TXT[caso]);
     document.getElementById("passoTxt").textContent = T(PASSO[caso]);
     zaps.forEach((z) => (z.dataset.zap = T(MSG[caso])));
-    passos.atualiza();
   }
   Passos.troca(document.getElementById("caso"), (v) => { caso = v; atualiza(); });
   atualiza();

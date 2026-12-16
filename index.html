@@ -20,13 +20,21 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="site.css">
+<!-- com WebGL a ilustração parada não aparece: o rosto 3D nasce sozinho. Se em 12 s o 3D não chegar, a ilustração volta -->
+<script>if(window.WebGLRenderingContext){var h=document.documentElement;h.classList.add("tem3d");setTimeout(function(){if(!document.querySelector(".vivo"))h.classList.remove("tem3d")},12000)}</script>
+<!-- o modelo (1,5 MB) e o three começam a baixar já, junto com a página, sem esperar um script chamar o outro -->
+<link rel="preload" href="modelo/rosto.glb" as="fetch" crossorigin>
+<link rel="preload" href="modelo/rosto.json" as="fetch" crossorigin>
+<link rel="modulepreload" href="js/vendor/three/three.module.min.js">
+<link rel="modulepreload" href="js/vendor/three/three.core.min.js">
+<link rel="modulepreload" href="js/rosto3d.js">
 </head>
 <body>
 
 <header class="barra">
   <a class="marca" href="index.html">Raiz Odontologia<small>Implante e reabilitação · São Paulo</small></a>
   <div class="acoes">
-    <button class="bt" type="button" data-abre-menu aria-haspopup="dialog">Tratamentos</button>
+    <a class="bt" href="tratamentos.html">Tratamentos</a>
     <a class="bt cheio" href="#" data-zap="Olá, quero agendar uma avaliação.">Agendar avaliação</a>
   </div>
 </header>
@@ -39,12 +47,7 @@
 
       <figure class="rosto3d" id="rosto3d">
         <div class="rosto3d-corpo">
-          <img class="r-pele" src="img/rosto-pele.webp" width="1080" height="1350" alt="Rosto de porcelana marfim, de olhos fechados e boca fechada">
-          <img class="r-sorriso" src="img/rosto-sorriso.webp" width="1080" height="1350" alt="" aria-hidden="true">
-          <div class="r-lente" aria-hidden="true">
-            <img class="r-filme" src="img/rosto-pele.webp" width="1080" height="1350" alt="">
-            <img class="r-dentes" src="img/rosto-raiox.webp" width="1080" height="1350" alt="">
-          </div>
+          <img class="r-pele" src="img/rosto-pele.webp" width="1080" height="1350" alt="Rosto de porcelana marfim, de olhos fechados e boca fechada" fetchpriority="high">
         </div>
         <figcaption>Ilustração</figcaption>
       </figure>
@@ -55,7 +58,7 @@
           <p class="apoio">Implante, alinhador, lentes e canal mostrados passo a passo. Na avaliação, você leva o plano por escrito, peça por peça.</p>
           <div class="botoes">
             <a class="bt cheio" href="#" data-zap="Olá, quero agendar uma avaliação.">Agendar avaliação</a>
-            <button class="bt" type="button" data-abre-menu>Ver os tratamentos</button>
+            <a class="bt" href="tratamentos.html">Ver os tratamentos</a>
           </div>
         </div>
 
@@ -106,7 +109,31 @@
     </div>
   </section>
 
-  <section class="secao papel">
+  <section class="trat-grupo convite" aria-labelledby="t-convite">
+    <h2 id="t-convite">O que está acontecendo com você?</h2>
+    <p class="lead">Cada tratamento tem uma página com o passo a passo. Escolha pelo problema, não pelo nome técnico.</p>
+    <ul class="cartoes">
+      <li><a class="cartao" href="tratamentos.html#perdi"><h3>Perdi dentes</h3><p>Implante, protocolo, prótese e ponte.</p><span class="ir">Ver as opções →</span></a></li>
+      <li><a class="cartao" href="tratamentos.html#alinhar"><h3>Dentes tortos</h3><p>Alinhador transparente e aparelho.</p><span class="ir">Ver as opções →</span></a></li>
+      <li><a class="cartao" href="tratamentos.html#cor"><h3>Cor e formato</h3><p>Lentes, facetas e clareamento.</p><span class="ir">Ver as opções →</span></a></li>
+      <li><a class="cartao" href="tratamentos.html#dor"><h3>Dor ou problema</h3><p>Canal, gengiva, siso e ATM.</p><span class="ir">Ver as opções →</span></a></li>
+      <li><a class="cartao" href="tratamentos.html#prevencao"><h3>Limpeza e família</h3><p>Limpeza e tártaro, crianças e idosos.</p><span class="ir">Ver as opções →</span></a></li>
+    </ul>
+    <a class="bt cheio" href="tratamentos.html">Ver todos os tratamentos</a>
+  </section>
+
+  <section class="secao papel equipe" aria-labelledby="t-equipe">
+    <h2 id="t-equipe">Quem cuida de você.</h2>
+    <div class="quem">
+      <figure class="quem-foto revela"><img src="img/dentista-consultorio.webp" width="1536" height="1024" loading="lazy" decoding="async" alt="Dentista de jaleco branco, sorrindo de braços cruzados ao lado da cadeira, com um raio-X panorâmico na tela ao fundo"></figure>
+      <div class="quem-txt revela">
+        <h3>A sala de atendimento.</h3>
+        <p>O raio-X aparece na tela ao lado da cadeira. Você vê o seu exame junto com o dentista e entende o plano antes de começar.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="secao">
     <h2>Como é a primeira consulta.</h2>
     <p class="lead">São três etapas, e nenhuma usa broca.</p>
     <ol class="passos">
@@ -129,6 +156,7 @@
     <h2>Comece contando o que incomoda.</h2>
     <p class="lead">Responda pelo WhatsApp quando puder. A avaliação é marcada no horário melhor para você.</p>
     <a class="bt cheio" href="#" data-zap="Olá, quero agendar uma avaliação.">Agendar avaliação</a>
+    <a class="bt" href="tratamentos.html">Ver outros tratamentos</a>
   </section>
 </main>
 
@@ -136,17 +164,6 @@
 
 <a class="bt cheio zap-fixo" href="#" data-zap="Olá, quero agendar uma avaliação.">Agendar avaliação</a>
 
-<div class="menu" id="menu" role="dialog" aria-modal="true" aria-label="Tratamentos" hidden>
-  <button class="bt fechar" type="button">Fechar</button>
-  <nav class="menu-lista" aria-label="Tratamentos">
-    <div class="grupo" data-regiao="perdi"><h3>Perdi um ou mais dentes</h3><ul><li><a href="implante.html">Implante</a></li><li><a href="protocolo.html">Protocolo (todos os dentes fixos)</a></li><li><a href="protese.html">Prótese</a></li><li><a href="ponte.html">Ponte</a></li></ul></div>
-    <div class="grupo" data-regiao="alinhar"><h3>Quero dentes alinhados</h3><ul><li><a href="aparelho.html?tipo=alinhador">Alinhador transparente</a></li><li><a href="aparelho.html">Aparelho</a></li></ul></div>
-    <div class="grupo" data-regiao="cor"><h3>Quero mudar a cor ou o formato</h3><ul><li><a href="lentes.html">Lentes e facetas</a></li><li><a href="clareamento.html">Clareamento</a></li></ul></div>
-    <div class="grupo" data-regiao="dor"><h3>Estou com dor ou problema</h3><ul><li><a href="canal.html">Canal</a></li><li><a href="gengiva.html">Gengiva</a></li><li><a href="siso.html">Siso</a></li><li><a href="atm.html">ATM</a></li></ul></div>
-    <div class="grupo" data-regiao="familia"><h3>Para a família</h3><ul><li><a href="criancas.html">Crianças</a></li><li><a href="idosos.html">Idosos</a></li></ul></div>
-  </nav>
-  <div class="menu-maxilar maxilar-caixa"></div>
-</div>
 
 <script type="importmap">{ "imports": { "three": "./js/vendor/three/three.module.min.js" } }</script>
 <script type="module" src="js/rosto3d.js"></script>
@@ -165,7 +182,7 @@
   const T = { translucida: 1 };
 
   function estadoDe(i, q) {
-    if (i === 0) return { lente: 1, raiox: 1 };
+    if (i === 0) return {};   // primeira tela: só o rosto (sem lente de raio-X: pesava e no iPhone não seguia o dedo)
     // RECUA: no fim de cada parada a câmera volta um pouco para o rosto, para lembrar de quem é aquela boca
     const RECUA = 0.92;
     if (i === 1) {
@@ -232,33 +249,9 @@
       document.dispatchEvent(new Event("rosto"));
     }
     rolar.style.opacity = p > 0.02 ? 0 : 1;
-    // parte calma: quando o palco vai embora, o rosto fica pequeno no canto e acompanha a leitura
-    document.body.classList.toggle("canto", r.bottom < innerHeight * 0.55);
+    // (o rosto pequeno no canto da parte calma saiu: cobria o texto das colunas e deixava o 3D desenhando durante a leitura)
   }
 
-  /* lente de raio-X: segue o mouse/dedo; parada, passeia em volta da boca */
-  const fig = document.getElementById("rosto3d"), corpo = fig.querySelector(".rosto3d-corpo");
-  const calmo = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let ultimo = -1e9, alvoX = 46, alvoY = 70, lx = 46, ly = 70, t0 = performance.now();
-  function poeLente(x, y) { corpo.style.setProperty("--lx", x + "%"); corpo.style.setProperty("--ly", y + "%"); }
-  corpo.addEventListener("pointermove", (ev) => {
-    const r = corpo.getBoundingClientRect();
-    alvoX = ((ev.clientX - r.left) / r.width) * 100; alvoY = ((ev.clientY - r.top) / r.height) * 100;
-    ultimo = performance.now();
-  });
-  function anda(t) {
-    if (!fixo.classList.contains("perto") && !fixo.classList.contains("sorri")) {
-      if (t - ultimo > 1800) {                      // ninguém mexendo: passeia sozinha
-        const s = calmo ? 0 : (t - t0) / 1000;
-        alvoX = 46 + 9 * Math.sin(s * 0.45); alvoY = 69 + 4 * Math.sin(s * 0.9);
-      }
-      const k = calmo ? 1 : 0.12;
-      lx += (alvoX - lx) * k; ly += (alvoY - ly) * k;
-      poeLente(lx.toFixed(2), ly.toFixed(2));
-    }
-    requestAnimationFrame(anda);
-  }
-  requestAnimationFrame(anda);
   addEventListener("scroll", () => requestAnimationFrame(tick), { passive: true });
   addEventListener("resize", tick);
   tick();
