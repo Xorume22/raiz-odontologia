@@ -33,10 +33,16 @@ let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: !LEVE, alpha: true, stencil: true, powerPreference: "high-performance" });
 } catch (err) { canvas.remove(); document.documentElement.classList.remove("tem3d"); throw err; } // sem WebGL: fica a imagem parada
+// celular e tablet (tela de toque): GPU mais fraca e tela com 2,5 a 3 vezes mais pixels.
+// Lá o rosto é o fundo da tela inteira (CSS), a cabeça não "respira" sozinha e só se desenha um quadro novo quando algo muda
+const CEL = matchMedia("(pointer: coarse)").matches;
 // teto de pixels por quadro: tela ultralarga ou 4K não pode multiplicar o trabalho sem limite
 const TETO_PX = LEVE ? 300000 : 2400000;
-let escala = 1;   // cai sozinha se os quadros ficarem lentos (ver "ritmo" no laço)
-const razao = (w, h) => Math.max(0.3, Math.min(Math.min(devicePixelRatio, innerWidth < 760 ? 1.4 : 1.75), Math.sqrt(TETO_PX / (w * h))) * escala);
+let mudou = 0;    // sobe a cada mudança que não passa pelos números suaves (tamanho da tela): pede um quadro novo
+let escala = 1;   // cai sozinha se os quadros ficarem lentos e volta quando sobra tempo (ver "ritmo" no laço)
+// celular: até 1,6 pixel por ponto e nunca abaixo de ~1,1 (antes caía até 0,3 e o rosto ficava borrado e serrilhado)
+const ESCALA_MIN = CEL ? 0.7 : 0.3;
+const razao = (w, h) => Math.max(CEL ? 1 : 0.3, Math.min(Math.min(devicePixelRatio, CEL ? 1.6 : innerWidth < 760 ? 1.4 : 1.75), Math.sqrt(TETO_PX / (w * h))) * escala);
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.autoClear = false;
@@ -58,14 +64,26 @@ linha.className = "r-carga"; linha.setAttribute("aria-hidden", "true");
 linha.innerHTML = '<span class="r-carga-n">0</span><span class="r-carga-b"></span>';
 corpo.append(linha);
 const numCarga = linha.firstChild;
+/* tela de carregamento (js/carregando.js): ela mostra o andamento (evento "carga", 0 a 1) e sai quando chega "rosto-pronto".
+   Enquanto ela cobre a página, o 3D faz aqui o trabalho que travava a rolagem: monta todos os efeitos na placa de vídeo
+   e desenha uma vez cada estado escondido. O rosto só começa a se formar quando a tela sai ("carga-fechou") */
+const comTela = !!document.querySelector(".tela-carga");
+const avisa = (p) => document.dispatchEvent(new CustomEvent("carga", { detail: p }));
+let segura = comTela;   // segura a formação do rosto até a tela sair
+let pulaAquece = false;
+if (comTela) {
+  linha.style.display = "none";
+  // a tela pode sair antes do aquecimento acabar (internet lenta: trava de segurança). Aí ele é pulado: desenharia os estados de teste à vista
+  document.addEventListener("carga-fechou", () => { segura = false; pulaAquece = true; }, { once: true });
+}
 
 /* ---------- dados do Blender ---------- */
 const [dados, gltf] = await Promise.all([
   fetch("modelo/rosto.json").then((r) => r.json()),
   new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("modelo/rosto.glb", // comprimido pelo dentista/comprimir-modelo.ps1 (a compressão do Blender deixava a pele em degraus)
-    (ev) => { if (ev.total) { const p = Math.max(0.03, ev.loaded / ev.total); linha.style.setProperty("--p", p.toFixed(3)); numCarga.textContent = Math.round(p * 100); } }),
+    (ev) => { if (ev.total) { const p = Math.max(0.03, ev.loaded / ev.total); linha.style.setProperty("--p", p.toFixed(3)); numCarga.textContent = Math.round(p * 100); avisa(0.1 + p * 0.7); } }),
 ]);
-linha.style.setProperty("--p", 1); numCarga.textContent = "100";
+linha.style.setProperty("--p", 1); numCarga.textContent = "100"; avisa(0.82);
 // no Blender o sensor de 36 mm fica na altura (imagem em pé), então o ângulo vertical é o "largo"
 const lente = 12 / Math.tan((dados.fov_v * Math.PI) / 360);
 cam.fov = (2 * Math.atan(18 / lente) * 180) / Math.PI; cam.updateProjectionMatrix();
@@ -502,14 +520,16 @@ function ossoLiso(g) {
 }
 const ENCOLHE = 1;
 // o alisamento leva ~50 ms por arcada: faz logo depois de carregar, com o navegador parado, e não no meio da rolagem
+// com a tela de carregamento na frente, faz tudo agora (ninguém vê o navegador ocupado); sem ela, nos intervalos livres
+let compilado = Promise.resolve();
 {
-  const ocioso = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+  const ocioso = comTela ? (f) => f() : window.requestIdleCallback || ((f) => setTimeout(f, 200));
   for (const a of ["Sup", "Inf"]) ocioso(() => {
     const o = malhas["Osso_" + a];
     if (o && !o.userData.geoOriginal) { o.userData.geoOriginal = o.geometry; OSSO_LISO[a] = ossoLiso(o.geometry); }
   }, { timeout: 4000 });
   // todas as peças escondidas (fio, placa, raio-X...) compilam já, em paralelo; senão cada uma travava a rolagem na primeira vez que aparece
-  ocioso(() => { if (renderer.compileAsync) renderer.compileAsync(cena, cam).catch(() => {}); }, { timeout: 5000 });
+  ocioso(() => { if (renderer.compileAsync) compilado = renderer.compileAsync(cena, cam).catch(() => {}); }, { timeout: 5000 });
 }
 /* gengiva de verdade: junto dos dentes, a gengiva presa (firme, da cor da gengiva); uns 8 mm acima, a mucosa,
    mais vermelha e fina, que vira o lábio. Aqui: a cor escurece para a mucosa e some antes de virar o contorno do osso */
@@ -955,15 +975,36 @@ let mx = 0, my = 0, rx = 0, ry = 0;
 addEventListener("pointermove", (ev) => { mx = (ev.clientX / innerWidth) * 2 - 1; my = (ev.clientY / innerHeight) * 2 - 1; }, { passive: true });
 
 /* ---------- tamanho ---------- */
+/* celular: o rosto ocupa a tela inteira, atrás do texto (CSS "fundo"). O quadro que a câmera compõe (rosto, arcada, dente)
+   é só o espaço livre entre o cabeçalho e o texto: setViewOffset desenha a tela toda, mas com o assunto centrado nesse espaço */
+const textoPalco = fixo.querySelector(".texto-palco"), barraTopo = document.querySelector(".barra");
+const emFundo = () => innerWidth <= 760 && !!textoPalco && getComputedStyle(textoPalco).position === "absolute";
+let tamAnt = "";
 function ajusta() {
   const r = corpo.getBoundingClientRect();
   const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
-  renderer.setPixelRatio(razao(w, h));
-  renderer.setSize(w, h, false);
-  cam.aspect = w / h; cam.updateProjectionMatrix();
+  // a barra de endereço do celular aparece e some na rolagem: só recria o desenho se o tamanho mudou de verdade
+  const pr = razao(w, h), chave = w + "x" + h + "@" + pr.toFixed(2);
+  if (chave !== tamAnt) { tamAnt = chave; renderer.setPixelRatio(pr); renderer.setSize(w, h, false); }
+  if (emFundo()) {
+    const topo = Math.max(56, barraTopo ? barraTopo.getBoundingClientRect().bottom - r.top : 64);
+    const baseTexto = textoPalco.getBoundingClientRect().top - r.top;
+    fixo.style.setProperty("--texto-h", Math.round(h - baseTexto) + "px");
+    const livre = Math.max(h * 0.2, baseTexto - topo - 6), centro = topo + livre / 2;
+    cam.aspect = w / livre;
+    cam.setViewOffset(w, livre, 0, -(centro - livre / 2), w, h);
+  } else {
+    cam.clearViewOffset();
+    cam.aspect = w / h;
+  }
+  cam.updateProjectionMatrix();
   camMascara.left = -w / 2; camMascara.right = w / 2; camMascara.top = h / 2; camMascara.bottom = -h / 2; camMascara.updateProjectionMatrix();
+  mudou++;   // tamanho novo: pede um quadro novo
 }
-new ResizeObserver(ajusta).observe(corpo); ajusta();
+new ResizeObserver(ajusta).observe(corpo);
+// o texto do palco troca de bloco (e de altura) com a rolagem e com o idioma: o espaço livre do rosto acompanha
+if (textoPalco) new ResizeObserver(() => { if (emFundo()) ajusta(); }).observe(textoPalco);
+ajusta();
 
 /* ---------- laço ---------- */
 let visivel = true;
@@ -977,26 +1018,65 @@ const caixaFio = new THREE.Box3(), clique = { placa: 0, coroa: 0, protese: 0 };
 fixo.classList.add("vivo"); fixo.classList.remove("carregando");
 setTimeout(() => linha.remove(), 1500);
 
-// ritmo: mede o tempo entre quadros desenhados; se a média passar de 40 ms, desenha com menos pixels (até 30% do normal)
-const ritmo = { soma: 0, n: 0, ult: 0 };
+// ritmo: mede o tempo entre quadros desenhados seguidos.
+// Lento (média acima de 40 ms): no celular primeiro trava em 30 quadros por segundo (30 constantes parecem mais lisos que 40 tremidos);
+// continuando lento, desenha com menos pixels. Sobrando tempo, os pixels voltam aos poucos
+const ritmo = { soma: 0, n: 0, ult: 0, limite: LEVE ? 30 : 0, folga: 0 };
+let assinAnt = [], desenhou = false, ultDesenho = 0;
+
+/* aquecimento, atrás da tela de carregamento: desenha a cena em três estados extremos (tudo pela metade, tudo ligado, tudo desligado),
+   com raio-X e lente juntos. Cada efeito que existe em alguma parada é montado e enviado à placa de vídeo agora,
+   e não no meio da rolagem (no celular, montar um efeito leva de 100 a 500 ms: era a travada ao chegar numa parada nova) */
+const AQUECE = comTela && !calmo ? [0.5, 1, 0] : [];
+let aquece = comTela ? -1 : AQUECE.length, guardaFlags = null;   // -1: esperando os efeitos compilarem
+if (comTela) compilado.then(() => { avisa(0.9); aquece = 0; });
+function aquecimento() {
+  if (aquece === 0) guardaFlags = flags;
+  if (aquece < AQUECE.length && !pulaAquece) {
+    const v = AQUECE[aquece];
+    for (const c of Object.keys(atual)) atual[c] = v;
+    flags = { braquete: v > 0, fio: v > 0, falta: v > 0, marcar: v > 0, um: false, arcada: null };
+    avisa(0.9 + 0.1 * (aquece + 1) / (AQUECE.length + 1));
+    return;
+  }
+  // terminou: volta ao estado da página, sem passar pelo caminho suave
+  if (guardaFlags) flags = guardaFlags;
+  Object.assign(atual, alvo);
+  aquece = Infinity;
+  avisa(1);
+  document.dispatchEvent(new Event("rosto-pronto"));
+}
+if (!comTela) aquece = Infinity;
+
 function quadro(t) {
   requestAnimationFrame(quadro);
-  if (LEVE && t - ritmo.ult < 30) return;   // sem placa de vídeo: no máximo ~30 quadros por segundo, sobra processador para a rolagem
-  if (visivel && ritmo.ult && document.visibilityState === "visible") {
+  if (ritmo.limite && t - ritmo.ult < ritmo.limite) return;   // limite de quadros (sem placa de vídeo, ou celular lento)
+  if (aquece === -1) return;   // efeitos ainda compilando em paralelo: desenhar agora obrigaria a esperar por eles
+  // os quadros do aquecimento e os da tela de carregamento são lentos de propósito: não contam na medição do ritmo
+  if (visivel && ritmo.ult && desenhou && aquece === Infinity && !segura && document.visibilityState === "visible") {
     const gasto = t - ritmo.ult;
     if (gasto < 500) { ritmo.soma += gasto; ritmo.n++; }
     if (ritmo.n >= 30) {
-      if (ritmo.soma / ritmo.n > 40 && escala > 0.35) { escala = Math.max(0.3, escala * 0.75); ajusta(); }
+      const media = ritmo.soma / ritmo.n;
+      if (media > (ritmo.limite ? 45 : 40)) {
+        if (CEL && !ritmo.limite) ritmo.limite = 30;
+        else if (escala > ESCALA_MIN + 0.01) { escala = Math.max(ESCALA_MIN, escala * 0.85); ajusta(); }
+        ritmo.folga = 0;
+      } else if (media < (ritmo.limite ? 36 : 20) && escala < 1 && ++ritmo.folga >= 3) { escala = Math.min(1, escala / 0.85); ajusta(); ritmo.folga = 0; }
       ritmo.soma = 0; ritmo.n = 0;
     }
   }
   ritmo.ult = t;
   relogio.update(t);
-  if (!visivel) { ritmo.ult = 0; return; }
+  if (!visivel && aquece === Infinity) { ritmo.ult = 0; return; }   // fora da tela não desenha (o aquecimento roda mesmo assim, senão a tela de carregamento não sai)
   const dt = Math.min(0.05, relogio.getDelta());
   const k = calmo ? 1 : 1 - Math.exp(-dt * 4.5 * (window.__lento ?? 1)); // __lento: só para conferência (câmera lenta)
   if (cicloATM) alvo.abre = 0.5 - 0.5 * Math.cos((t / 1000) * Math.PI * 2 / 3.6);   // ATM: um ciclo a cada 3,6 s
   for (const c of Object.keys(alvo)) atual[c] += (alvo[c] - atual[c]) * k;
+  const aquecendo = aquece < Infinity;
+  if (aquecendo) aquecimento();
+  // pronto e ainda atrás da tela de carregamento: não desenha (a placa de vídeo fica livre para o joguinho)
+  if (aquece === Infinity && segura) { assinAnt = []; return; }
 
   // boca: morph do sorriso
   for (const m of malhasPele) if (m.morphTargetInfluences) { m.morphTargetInfluences[0] = atual.sorriso; if (m.morphTargetInfluences.length > 1) m.morphTargetInfluences[1] = atual.abre; }
@@ -1327,24 +1407,44 @@ function quadro(t) {
   // abertura: avança a forma e a câmera assenta (começa 7% mais aberta e fecha devagar, sem parar de repente)
   if (window.__formaConferir != null) formado = window.__formaConferir;   // só para conferência: congela a abertura num ponto
   if (fixo.classList.contains("escuro")) formaUni.cor.value.setHex(0xa9c6de); else formaUni.cor.value.setHex(0xf3dcc0);
-  if (formado < 1) { if (window.__formaConferir == null) formado = Math.min(1, formado + relogio.getDelta() / 2.2); FORMA.value = formado < 0.5 ? 2 * formado * formado : 1 - Math.pow(-2 * formado + 2, 2) / 2; }
+  if (formado < 1) { if (window.__formaConferir == null && !segura) formado = Math.min(1, formado + relogio.getDelta() / 2.2); FORMA.value = formado < 0.5 ? 2 * formado * formado : 1 - Math.pow(-2 * formado + 2, 2) / 2; }
   const assenta = 1 + 0.07 * Math.pow(1 - formado, 3);
   const fovAlvo = lerp(fovBase / 1.12, fovParada, sobe(c)) * (menu ? 1.22 : 1) * assenta / (window.__zoomConferir || 1); // no menu o quadro é estreito: rosto inteiro. __zoomConferir: só para conferência
   if (Math.abs(cam.fov - fovAlvo) > 1e-3) { cam.fov = fovAlvo; cam.updateProjectionMatrix(); }
 
   // cabeça segue o mouse (menos quando está perto) e respira
-  const amp = calmo || menu || flags.marcar ? 0 : 1 - 0.7 * c;   // no menu e ao marcar dentes a cabeça fica parada
+  // (no celular não há mouse, e o dedo rolando não deve mexer a cabeça; a respiração também sai: com a cabeça parada o 3D descansa)
+  const amp = calmo || CEL || menu || flags.marcar ? 0 : 1 - 0.7 * c;   // no menu e ao marcar dentes a cabeça fica parada
   rx += (my * 0.05 * amp - rx) * k; ry += (mx * 0.11 * amp - ry) * k;
-  pivo.rotation.set(rx + (calmo ? 0 : Math.sin(tempo * 0.6) * 0.008), ry, 0);
+  pivo.rotation.set(rx + (calmo || CEL ? 0 : Math.sin(tempo * 0.6) * 0.008), ry, 0);
 
-  // desenha
-  renderer.clear(true, true, true);
+  // desenha só se algo mudou desde o último quadro (câmera, números suaves, marcação, tamanho) ou se há efeito que pisca;
+  // parado, o celular não redesenha a mesma imagem 60 vezes por segundo (era o que esquentava e travava a rolagem)
   const xr = atual.raiox, lenteAberta = atual.lente;
+  const pisca = aquecendo || formado < 1 || cicloATM || atual.dor > 0.02 || atual.planoV > 0.02 || arrasto
+    || ["placa", "coroa", "protese", "ponte"].some((n) => clique[n] && tempo - clique[n] < 1.5) || (cliqueATM && tempo - cliqueATM < 1.5)
+    || (!CEL && (xr > 0.02 || lenteAberta > 0.02));   // grão de filme do raio-X: no computador muda a cada quadro; no celular fica parado
+  const assin = [cam.position.x, cam.position.y, cam.position.z, tmpP.x, tmpP.y, tmpP.z, cam.fov, pivo.rotation.x, pivo.rotation.y,
+    FADE.value, corLente.r + corLente.g + corLente.b, brilhoLente, mudou, sobre, marcados.size, menu ? menu.regiao : "",
+    flags.braquete, flags.fio, flags.falta, flags.marcar, flags.um, flags.arcada, canalDor, alvoImp, ...Object.values(atual)];
+  let igual = !pisca && assin.length === assinAnt.length;
+  for (let j = 0; igual && j < assin.length; j++) { const a1 = assin[j], a0 = assinAnt[j]; if (typeof a1 === "number" ? Math.abs(a1 - a0) > 2e-6 : a1 !== a0) igual = false; }
+  assinAnt = assin;
+  desenhou = !igual || t - ultDesenho > 2000;   // de 2 em 2 s desenha mesmo parado (o navegador pode ter descartado o desenho)
+  if (!desenhou) return;
+  ultDesenho = t;
+  renderer.clear(true, true, true);
   cam.layers.set(0);
   if (xr < 0.98) renderer.render(cena, cam);
   if (xr > 0.02 || lenteAberta > 0.02) {
     const w = camMascara.right * 2, h = camMascara.top * 2;
     let lx = parseFloat(corpo.style.getPropertyValue("--lx")) || 46, ly = parseFloat(corpo.style.getPropertyValue("--ly")) || 69;
+    if (!menu && cam.view && cam.view.enabled) {
+      // celular (rosto de fundo): a lente abre na boca, onde quer que ela esteja na tela
+      modelo.updateWorldMatrix(true, false);
+      tmpP.copy(BOCA).applyMatrix4(modelo.matrixWorld).project(cam);
+      lx = (tmpP.x + 1) * 50; ly = (1 - tmpP.y) * 50;
+    }
     if (menu && REGIAO[menu.regiao]) {
       // no menu a lente fica presa na região do grupo, onde quer que ela esteja na tela
       modelo.updateWorldMatrix(true, false);
@@ -1360,7 +1460,7 @@ function quadro(t) {
     renderer.render(cenaMascara, camMascara);
     cam.layers.set(1);
     renderer.render(cena, cam);
-    grao.material.uniforms.t.value = calmo ? 0 : (tempo * 24) % 97;   // grão muda a cada quadro, como filme
+    grao.material.uniforms.t.value = calmo || CEL ? 0 : (tempo * 24) % 97;   // grão muda a cada quadro, como filme (no celular fica parado)
     grao.material.uniforms.forca.value = 0.07 * Math.max(xr, lenteAberta * 0.6);
     renderer.render(cenaGrao, camMascara);
   }
@@ -1375,6 +1475,7 @@ function quadro(t) {
     formaBorda.visible = xr < 0.5;   // no raio-X o fundo inteiro é desenhado: a borda viraria riscos soltos no escuro
     renderer.render(cenaForma, camMascara);
   }
+  if (aquecendo && aquece >= 0) aquece++;
 }
 requestAnimationFrame(quadro);
 window.__rosto3d = { cena, cam, atual, alvo, dentes, renderer };

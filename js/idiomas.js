@@ -117,24 +117,6 @@ if (window.__DIC !== "baixando") {
   addEventListener("resize", confere); confere();
 })();
 
-// celular: o rosto 3D encolhe o quanto for preciso para o bloco de texto mais alto do palco caber na tela
-// (mede de novo quando a tela gira ou muda o idioma, porque o texto muda de altura)
-(() => {
-  const pf = document.querySelector(".palco-fixo"), fig = pf && pf.querySelector(".rosto3d"), tp = pf && pf.querySelector(".texto-palco");
-  if (!fig || !tp) return;
-  let pedido = false;
-  const mede = () => {
-    pedido = false;
-    if (innerWidth > 760) { pf.style.removeProperty("--rosto-h"); return; }
-    const cs = getComputedStyle(pf);
-    const livre = innerHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom) - (parseFloat(cs.rowGap) || 0);
-    let alto = 0; for (const b of tp.querySelectorAll(".bloco")) alto = Math.max(alto, b.offsetHeight);
-    pf.style.removeProperty("--rosto-h");
-    const natural = fig.getBoundingClientRect().height, cabe = Math.floor(livre - alto - 8);
-    if (cabe < natural) pf.style.setProperty("--rosto-h", Math.max(Math.round(innerHeight * 0.2), cabe) + "px");
-  };
-  const pede = () => { if (!pedido) { pedido = true; requestAnimationFrame(mede); } };
-  const ro = new ResizeObserver(pede); tp.querySelectorAll(".bloco").forEach((b) => ro.observe(b));
-  addEventListener("resize", pede); if (document.fonts) document.fonts.ready.then(pede); mede();
-})();
+// (o rosto 3D do celular não encolhe mais para o texto caber: agora é o fundo da tela inteira e o texto fica por cima,
+//  e o enquadramento do espaço livre é feito em js/rosto3d.js)
 }
