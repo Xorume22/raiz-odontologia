@@ -73,12 +73,19 @@
   function quandoPronto() {
     estadoTxt.textContent = TXT.pronto;
     if (fica) { btEntrar.hidden = false; return; }   // conferência: o jogo continua até clicar em "Entrar agora"
-    // carregou rápido (cache, máquina boa): nem comemora, sai na hora
-    if (performance.now() - inicio < 700) return fecha();
-    comemora = 1;
-    // quem está jogando pode entrar na hora; senão a tela sai sozinha depois do pulinho de comemoração
+    // quem pediu menos movimento não tem jogo para ver: sai na hora
+    if (calmo) return fecha();
+    // pronto: "Entrar agora" aparece para quem quer seguir já
     btEntrar.hidden = false;
-    setTimeout(fecha, jogou ? 2200 : 1100);
+    // tempo mínimo de 3 s na tela (decisão do dono, 16/12/2026): mesmo com tudo guardado no navegador, o dentinho aparece.
+    // O jogo segue até faltar o tempo do pulinho de comemoração (1,1 s) e aí comemora e sai
+    const MINIMO = 3000, PULINHO = 1100;
+    const resta = MINIMO - (performance.now() - inicio);
+    setTimeout(() => {
+      if (fechando) return;
+      comemora = 1;
+      setTimeout(fecha, jogou ? 2200 : PULINHO);   // quem está jogando ganha um pouco mais
+    }, Math.max(0, resta - PULINHO));
   }
   btEntrar.addEventListener("click", (e) => { e.stopPropagation(); fecha(); });
 
