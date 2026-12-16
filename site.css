@@ -518,9 +518,7 @@ body.barra-solida .barra { background: rgba(243,240,234,.94); -webkit-backdrop-f
 .zap-fixo { transition: opacity .25s ease, transform .25s ease; }
 @media (max-width: 760px) { body.pe-no-palco .zap-fixo { opacity: 0; transform: translateY(16px); pointer-events: none; } }
 
-/* celular: o rosto 3D cede altura para o texto do palco caber (a altura vem de js/idiomas.js) */
 @media (max-width: 760px) {
-  .palco-fixo[style*="--rosto-h"] .rosto3d { height: var(--rosto-h) !important; }
   .palco-fixo.com-rosto > .maxilar-caixa { display: none; }   /* invisível com o rosto 3D, mas ocupava a altura da linha e empurrava o texto para fora da tela */
   .palco:not(.trat-palco) .texto-palco h2 { font-size: 28px; line-height: 1.12; }
   .palco:not(.trat-palco) .texto-palco .bloco p { font-size: 17px; }
@@ -563,3 +561,66 @@ body.barra-solida .barra { background: rgba(243,240,234,.94); -webkit-backdrop-f
 .dica-giro { position: absolute; left: 50%; bottom: 18px; transform: translateX(-50%); z-index: 3; pointer-events: none; font: 600 15px/1 var(--sans); color: #EEF3F7; background: rgba(16,24,32,.72); padding: 10px 14px; border-radius: 999px; white-space: nowrap; opacity: 0; transition: opacity .4s ease; }
 .marcando .dica-giro { opacity: 1; }
 .girou .dica-giro { opacity: .55; }
+
+/* ---------- celular: o rosto 3D é o fundo da tela inteira ----------
+   Como no computador, o texto fica à esquerda, por cima do fundo do próprio modelo (sem faixa separada).
+   O modelo é enquadrado no espaço livre entre o cabeçalho e o texto (js/rosto3d.js, setViewOffset).
+   Altura em lvh: o desenho do 3D não muda de tamanho quando a barra de endereço some e volta (isso refazia o canvas e travava);
+   o texto sobe o que a barra ocupa (100lvh - 100svh) para nunca ficar escondido atrás dela */
+@media (max-width: 760px) {
+  .palco-fixo.com-rosto { display: block; height: 100vh; height: 100lvh; padding: 0; }
+  .com-rosto .rosto3d, .trat-palco .com-rosto .rosto3d, .trat-palco:has(.compacto) .com-rosto .rosto3d {
+    position: absolute; inset: 0; width: 100%; height: 100% !important; margin: 0; max-width: none; z-index: auto; }
+  /* "Ilustração" vai para a linha de baixo, ao lado da barra dos passos (em cima ficava na testa) */
+  .com-rosto .rosto3d figcaption { top: auto; bottom: calc(16px + 100lvh - 100svh); right: 20px; z-index: 3; background: none; padding: 0; }
+  /* véus: embaixo, a cor do fundo sobe atrás do texto e o rosto some nela; em cima, o cabeçalho fica legível sem barra sólida */
+  .palco-fixo.com-rosto::before, .palco-fixo.com-rosto::after { content: ""; position: absolute; left: 0; right: 0; z-index: 1; pointer-events: none; }
+  .palco-fixo.com-rosto::before { top: 0; height: 110px; background: linear-gradient(rgb(243 240 234 / .9), rgb(243 240 234 / 0)); }
+  .palco-fixo.com-rosto::after { bottom: 0; height: calc(var(--texto-h, 45%) + 90px);
+    background: linear-gradient(to top, rgb(243 240 234 / .97) 0%, rgb(243 240 234 / .92) calc(100% - 150px), rgb(243 240 234 / 0) 100%); }
+  .palco-fixo.com-rosto.escuro::before { background: linear-gradient(rgb(18 19 20 / .9), rgb(18 19 20 / 0)); }
+  .palco-fixo.com-rosto.escuro::after { background: linear-gradient(to top, rgb(18 19 20 / .97) 0%, rgb(18 19 20 / .9) calc(100% - 150px), rgb(18 19 20 / 0) 100%); }
+  .palco-fixo.com-rosto::before, .palco-fixo.com-rosto::after { transition: background .8s ease; }
+  /* texto: preso embaixo, à esquerda; todos os blocos no mesmo lugar, alinhados pela base */
+  .palco-fixo.com-rosto > .texto-palco { position: absolute; left: 20px; right: 20px; bottom: calc(78px + 100lvh - 100svh); z-index: 2;
+    min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr); align-items: end; pointer-events: none; }
+  /* min-width 0: a fileira de sintomas (rola para o lado) alargava o bloco e cortava a lista de dentes */
+  .palco-fixo.com-rosto > .texto-palco > .bloco { position: relative; inset: auto; grid-area: 1 / 1; min-width: 0; }
+  /* marcar dentes: a arcada precisa aparecer inteira acima da lista, então o véu só começa na lista */
+  body.marcando .palco-fixo.com-rosto::after { height: calc(var(--texto-h, 45%) + 24px);
+    background: linear-gradient(to top, rgb(18 19 20 / .96) 0%, rgb(18 19 20 / .88) calc(100% - 40px), rgb(18 19 20 / 0) 100%); }
+  body.marcando .palco-fixo.com-rosto:not(.escuro)::after { background: linear-gradient(to top, rgb(243 240 234 / .97) 0%, rgb(243 240 234 / .9) calc(100% - 40px), rgb(243 240 234 / 0) 100%); }
+  .palco-fixo.com-rosto > .barra-paradas { left: 20px; bottom: calc(22px + 100lvh - 100svh); z-index: 2; }
+  .palco-fixo.com-rosto > .rolar { left: 20px; transform: none; bottom: calc(40px + 100lvh - 100svh); z-index: 2; }
+  /* a dica de girar fica logo abaixo do cabeçalho, longe do título */
+  .com-rosto .dica-giro { top: 64px; bottom: auto; font-size: 14px; padding: 8px 12px; }
+  /* cabeçalho por cima do rosto: sem faixa sólida nem desfoque (o desfoque em cima do 3D era refeito a cada quadro) */
+  body:not(.barra-solida) .barra, body:not(.barra-solida):has(.palco-fixo.escuro) .barra { background: transparent; }
+  body:not(.barra-solida) .barra .bt:not(.cheio) { -webkit-backdrop-filter: none; backdrop-filter: none; background: rgb(243 240 234 / .85); }
+  body:not(.barra-solida):has(.palco-fixo.escuro) .barra .bt:not(.cheio) { background: rgb(18 19 20 / .6); }
+}
+
+/* ---------- tela de carregamento (js/carregando.js): o jogo do dentinho enquanto o 3D chega ----------
+   "abrindo" vem do <head>: a cor do fundo cobre a página desde o primeiro quadro, até a tela do jogo entrar */
+html.abrindo { overflow: hidden; }
+html.abrindo::before { content: ""; position: fixed; inset: 0; z-index: 99; background: var(--fundo); }
+.tela-carga { position: fixed; inset: 0; z-index: 100; background: var(--fundo); color: var(--tinta);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
+  text-align: center; touch-action: manipulation; user-select: none; -webkit-user-select: none; cursor: pointer;
+  animation: tc-entra .35s ease both; transition: opacity .45s ease, transform .45s cubic-bezier(.5,0,.75,0); }
+.tela-carga.sai { opacity: 0; transform: scale(1.03); pointer-events: none; }
+@keyframes tc-entra { from { opacity: 0; } }
+.tc-marca { position: absolute; top: 18px; left: 0; right: 0; margin: 0; font: 400 19px/1 var(--serif); letter-spacing: .01em; }
+.tc-jogo { width: min(680px, 100%); height: clamp(190px, 34vh, 280px); display: block; }
+.tc-titulo { margin: 4px 0 0; font: 400 clamp(22px, 3.2vw, 32px)/1.15 var(--serif); max-width: 22ch; text-wrap: balance; }
+.tc-placar { margin: 0; font: 500 15px/1.3 var(--sans); color: var(--suave); }
+.tc-placar b { color: var(--tinta); font-variant-numeric: tabular-nums; }
+.tc-barra { width: min(320px, 80%); height: 4px; border-radius: 2px; background: var(--linha); overflow: hidden; margin-top: 14px; }
+.tc-barra i { display: block; height: 100%; background: var(--gengiva-escura); transform-origin: left; transform: scaleX(0); }
+.tc-estado { margin: 0; font: 500 14px/1.3 var(--sans); color: var(--suave); }
+.tc-estado b { font-variant-numeric: tabular-nums; color: var(--tinta); }
+.tc-dica { margin: 0; font: 400 14px/1.3 var(--sans); color: var(--suave); }
+.tc-entrar { margin-top: 6px; min-height: 44px; padding: 0 20px; border-radius: 999px; border: 1.5px solid var(--tinta); background: var(--tinta); color: var(--papel); font: 600 15px/1 var(--sans); cursor: pointer; }
+.tc-entrar[hidden] { display: none; }
+.tela-carga.calmo .tc-jogo, .tela-carga.calmo .tc-dica, .tela-carga.calmo .tc-placar { display: none; }
+@media (prefers-reduced-motion: reduce) { .tela-carga { animation: none; transition: none; } }
