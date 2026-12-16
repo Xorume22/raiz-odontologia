@@ -36,6 +36,9 @@
     `<p class="tc-estado" aria-live="polite"><span>${TXT.carga}</span> <b>0%</b></p>` +
     `<p class="tc-dica">${TXT.dica}</p>` +
     `<button class="tc-entrar" type="button" hidden>${TXT.entrar}</button>`;
+  // proteção: se o estilo da tela não chegou (site.css antigo guardado no navegador), ela nem aparece;
+  // sem estilo ela ficava jogada no canto da página
+  // (a conferência fica no fim deste arquivo, depois que tudo o que fecha a tela já existe)
   const monta = () => document.body.prepend(tela);
   document.body ? monta() : document.addEventListener("DOMContentLoaded", monta, { once: true });
 
@@ -59,6 +62,8 @@
   const vigia = setInterval(() => {
     if (fechando) return clearInterval(vigia);
     const agora = performance.now();
+    // o rosto já está na tela sem nunca ter avisado o andamento: é um rosto3d.js antigo, que não conversa com esta tela
+    if (!pronto && real === 0 && document.querySelector(".vivo")) return fecha();
     if (!fica && !pronto && (agora - ultimoAvanco > 15000 || agora - inicio > 60000)) fecha(true);
   }, 1000);
 
@@ -296,5 +301,7 @@
     if (!calmo) desenha(t);
   }
   if (calmo) { tela.classList.add("calmo"); }
+  const confereEstilo = () => { if (tela.isConnected && getComputedStyle(tela).position !== "fixed") fecha(true); };
+  document.body ? confereEstilo() : document.addEventListener("DOMContentLoaded", confereEstilo, { once: true });
   requestAnimationFrame(quadro);
 })();
