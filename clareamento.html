@@ -21,10 +21,12 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="site.css">
 <!-- com WebGL a ilustração parada não aparece: o rosto 3D nasce sozinho. Se em 12 s o 3D não chegar, a ilustração volta -->
-<script>if(window.WebGLRenderingContext){var h=document.documentElement;h.classList.add("tem3d");setTimeout(function(){if(!document.querySelector(".vivo"))h.classList.remove("tem3d")},12000)}</script>
+<script>if(window.WebGLRenderingContext){var h=document.documentElement,volta=function(){if(!document.querySelector(".vivo"))h.classList.remove("tem3d")};h.classList.add("tem3d");setTimeout(volta,12000);addEventListener("error",function(e){if(/rosto3d|three|GLTF|module specifier|WebGL/i.test((e.filename||"")+" "+(e.message||"")))volta()})}</script>
 <!-- o modelo (1,5 MB) e o three começam a baixar já, junto com a página, sem esperar um script chamar o outro -->
 <link rel="preload" href="modelo/rosto.glb" as="fetch" crossorigin>
 <link rel="preload" href="modelo/rosto.json" as="fetch" crossorigin>
+<!-- o mapa do three precisa vir antes de qualquer script de módulo, inclusive os pré-carregados (senão o 3D não abre) -->
+<script type="importmap">{ "imports": { "three": "./js/vendor/three/three.module.min.js" } }</script>
 <link rel="modulepreload" href="js/vendor/three/three.module.min.js">
 <link rel="modulepreload" href="js/vendor/three/three.core.min.js">
 <link rel="modulepreload" href="js/rosto3d.js">
@@ -138,7 +140,6 @@
 <a class="bt cheio zap-fixo" href="#" data-zap="Olá, quero agendar uma avaliação de clareamento.">Agendar avaliação</a>
 
 
-<script type="importmap">{ "imports": { "three": "./js/vendor/three/three.module.min.js" } }</script>
 <script type="module" src="js/rosto3d.js"></script>
 <script src="js/idiomas.js"></script>
 <script src="js/comum.js"></script>
