@@ -19,16 +19,23 @@ canvas.setAttribute("aria-hidden", "true");
 corpo.prepend(canvas);
 // computador sem placa de vídeo (ou sem driver): o navegador desenha o 3D no processador e trava.
 // Nesse caso o rosto continua ao vivo, mas com menos pixels, sem suavizar bordas e a 30 quadros por segundo
+let GPU = "";
 const LEVE = (() => {
-  if (/[?&]leve\b/.test(location.search)) return true;
   try {
     const c = document.createElement("canvas").getContext("webgl2") || document.createElement("canvas").getContext("webgl");
     const e = c && c.getExtension("WEBGL_debug_renderer_info");
-    const nome = e ? c.getParameter(e.UNMASKED_RENDERER_WEBGL) : "";
+    GPU = (e ? c.getParameter(e.UNMASKED_RENDERER_WEBGL) : "") || "";
     const perde = c && c.getExtension("WEBGL_lose_context"); if (perde) perde.loseContext();
-    return /SwiftShader|Basic Render|llvmpipe|softpipe|Software/i.test(nome);
-  } catch (e) { return false; }
+  } catch (e) {}
+  return /[?&]leve\b/.test(location.search) || /SwiftShader|Basic Render|llvmpipe|softpipe|Software/i.test(GPU);
 })();
+/* faixa do aparelho, para começar já na qualidade certa (antes o site só se ajustava depois de ficar lento, e a
+   primeira rolagem travava). Placas de vídeo de entrada (Mali antigos e G52/G57, Adreno 3xx a 61x, PowerVR, Intel HD antigos),
+   ou aparelho com pouca memória ou poucos núcleos: menos pixels desde o começo. O ajuste pelo ritmo continua valendo depois */
+const FRACO = !LEVE && (/[?&]fraco\b/.test(location.search)
+  || /Mali-(4|T|G3|G5[0-7]\b|G6|G7[0-2]\b)|Adreno[^0-9]*([3-5]\d\d|6[01]\d)\b|PowerVR|Rogue|GE8\d\d|Intel.*HD Graphics ([2-6]\d\d\d?|)\b/i.test(GPU)
+  || (navigator.deviceMemory && navigator.deviceMemory <= 3)
+  || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4 && matchMedia("(pointer: coarse)").matches));
 let renderer;
 try {
   renderer = new THREE.WebGLRenderer({ canvas, antialias: !LEVE, alpha: true, stencil: true, powerPreference: "high-performance" });
@@ -43,12 +50,13 @@ if (CEL) for (const p of ["clearcoat", "sheen", "iridescence"]) {
   Object.defineProperty(THREE.MeshPhysicalMaterial.prototype, p, { get() { return 0; }, set() {}, configurable: true });
 }
 // teto de pixels por quadro: tela ultralarga ou 4K não pode multiplicar o trabalho sem limite
-const TETO_PX = LEVE ? 300000 : 2400000;
+const TETO_PX = LEVE ? 300000 : FRACO ? 1100000 : 2400000;
 let mudou = 0;    // sobe a cada mudança que não passa pelos números suaves (tamanho da tela): pede um quadro novo
 let escala = 1;   // cai sozinha se os quadros ficarem lentos e volta quando sobra tempo (ver "ritmo" no laço)
-// celular: até 1,6 pixel por ponto e nunca abaixo de ~1,1 (antes caía até 0,3 e o rosto ficava borrado e serrilhado)
+// celular: até 1,5 pixel por ponto (1,25 nos de entrada) e nunca abaixo de 1 (antes caía até 0,3 e o rosto ficava borrado e serrilhado)
 const ESCALA_MIN = CEL ? 0.7 : 0.3;
-const razao = (w, h) => Math.max(CEL ? 1 : 0.3, Math.min(Math.min(devicePixelRatio, CEL ? 1.5 : innerWidth < 760 ? 1.4 : 1.75), Math.sqrt(TETO_PX / (w * h))) * escala);
+const TETO_PR = CEL ? (FRACO ? 1.25 : 1.5) : FRACO ? 1.25 : innerWidth < 760 ? 1.4 : 1.75;
+const razao = (w, h) => Math.max(CEL ? 1 : 0.3, Math.min(Math.min(devicePixelRatio, TETO_PR), Math.sqrt(TETO_PX / (w * h))) * escala);
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.autoClear = false;
@@ -83,7 +91,11 @@ if (comTela) {
   document.addEventListener("carga-fechou", () => { segura = false; pulaAquece = true; }, { once: true });
 }
 
+// montagem da cena em etapas: entre elas o navegador desenha um quadro do joguinho (só com a tela de carregamento na frente)
+const cedeModulo = () => (comTela ? new Promise((r) => setTimeout(r, 0)) : Promise.resolve());
 /* ---------- dados do Blender ---------- */
+// descompactar o modelo em outras linhas de execução do processador (workers): o jogo da tela de carregamento não congela
+try { if (MeshoptDecoder.useWorkers) MeshoptDecoder.useWorkers(Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1))); } catch (e) {}
 const [dados, gltf] = await Promise.all([
   fetch("modelo/rosto.json").then((r) => r.json()),
   new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("modelo/rosto.glb", // comprimido pelo dentista/comprimir-modelo.ps1 (a compressão do Blender deixava a pele em degraus)
@@ -112,6 +124,7 @@ const no = (n) => modelo.getObjectByName(n);
 modelo.traverse((m) => { const g = m.geometry; if (g && g.attributes.color_1) { g.setAttribute("color", g.attributes.color_1); g.deleteAttribute("color_1"); } });
 const cubo = no("Cube"); if (cubo) cubo.visible = false;
 
+await cedeModulo(); // devolve o navegador entre as etapas da montagem (o joguinho da tela de carregamento não congela)
 /* ---------- materiais ---------- */
 // borda interna do lábio: mucosa vermelho-escura, não preto (preto virava pixels pretos nos cantos da boca vistos de lado)
 const PELE = lin(0.70, 0.66, 0.60), ESCURO = lin(0.13, 0.035, 0.04), MUCOSA = lin(0.40, 0.145, 0.145), MUCOSA_FUNDA = lin(0.24, 0.07, 0.075);
@@ -327,6 +340,7 @@ const corLente = TONS[1].clone();
 let brilhoLente = 0;
 let tomAlvo = 1;
 
+await cedeModulo(); // devolve o navegador entre as etapas da montagem (o joguinho da tela de carregamento não congela)
 /* ---------- raio-X: cópias das malhas na camada 1, brilho na borda (matcap) e soma de luz ---------- */
 function matcap(centro, borda) {
   const cv = document.createElement("canvas"); cv.width = cv.height = 256;
@@ -382,6 +396,7 @@ for (const [nome, n] of Object.entries(malhas)) {
   if (nome.startsWith("Placa") || INTERIOR.has(nome)) continue;   // boca por dentro não aparece na radiografia
   rxDente[nome] = clonaRX(n, nome.startsWith("Gengiva") ? RX.gengiva : nome.startsWith("Osso") ? RX.osso : RX.dente, nome.startsWith("Osso") ? 4 : 5);
 }
+await cedeModulo(); // devolve o navegador entre as etapas da montagem (o joguinho da tela de carregamento não congela)
 /* siso (terceiro molar): o modelo vai até o 7. Cada 8 é uma cópia do 7 do mesmo lado, 10% menor, um dente para trás
    (a distância do 6 ao 7, medida nas poses do Blender). Fica no sistema do próprio 7: acompanha sorriso, arcada e raio-X.
    O de baixo à direita (48) pode ficar incluso: deitado para a frente (mesioangular, o caso mais comum) e afundado no osso */
@@ -406,6 +421,7 @@ for (const [s, n7] of Object.entries(SISOS)) {
   sisos[s] = c;
 }
 
+await cedeModulo(); // devolve o navegador entre as etapas da montagem (o joguinho da tela de carregamento não congela)
 /* crianças: dentição de leite (20 dentes: incisivos, canino e dois molares por lado) e os permanentes como germes no osso.
    O dente de leite é uma cópia menor do permanente do mesmo lugar; os molares de leite (4 e 5) copiam a forma do 6,
    porque são molares pequenos e não pré-molares. A cópia encolhe em volta da ponta da coroa, para a borda ficar na mordida.
@@ -430,6 +446,7 @@ for (const n of Object.keys(malhas)) {
   infancia.push({ n, num, germe, leite, rx: null });
 }
 
+await cedeModulo(); // devolve o navegador entre as etapas da montagem (o joguinho da tela de carregamento não congela)
 /* ATM: a mandíbula abre girando e deslizando para a frente na articulação, que fica na frente da orelha
    (medida na pele do próprio modelo: a orelha sai em z ≈ 0,01 m, y ≈ 1,54 m).
    A pele ganha um segundo morph ("abre"), calculado aqui com a mesma dobradiça; os dentes de baixo, o osso e a gengiva
@@ -470,6 +487,7 @@ const paiATM = dentes.Inf_D1 ? dentes.Inf_D1.parent : modelo;   // o espaço do 
   }
   for (const [, c] of clonesPele) c.updateMorphTargets();
 }
+await cedeModulo(); // devolve o navegador entre as etapas da montagem (o joguinho da tela de carregamento não congela)
 // as peças da articulação, nos dois lados
 const mandibula = new THREE.Group(); mandibula.matrixAutoUpdate = false; paiATM.add(mandibula);
 const RX_DISCO = raiox(matcap("#5a1a10", "#ff8a6a"), 0.95), RX_RAMO = raiox(matcap("#3a3a3a", "#8a8a8a"), 0.7);
@@ -526,16 +544,24 @@ function ossoLiso(g) {
 }
 const ENCOLHE = 1;
 // o alisamento leva ~50 ms por arcada: faz logo depois de carregar, com o navegador parado, e não no meio da rolagem
-// com a tela de carregamento na frente, faz tudo agora (ninguém vê o navegador ocupado); sem ela, nos intervalos livres
-let compilado = Promise.resolve();
-{
-  const ocioso = comTela ? (f) => f() : window.requestIdleCallback || ((f) => setTimeout(f, 200));
-  for (const a of ["Sup", "Inf"]) ocioso(() => {
-    const o = malhas["Osso_" + a];
-    if (o && !o.userData.geoOriginal) { o.userData.geoOriginal = o.geometry; OSSO_LISO[a] = ossoLiso(o.geometry); }
-  }, { timeout: 4000 });
-  // todas as peças escondidas (fio, placa, raio-X...) compilam já, em paralelo; senão cada uma travava a rolagem na primeira vez que aparece
-  ocioso(() => { if (renderer.compileAsync) compilado = renderer.compileAsync(cena, cam).catch(() => {}); }, { timeout: 5000 });
+// com a tela de carregamento na frente, um pedaço por vez, devolvendo o navegador entre eles: o joguinho continua liso
+// (antes era tudo de uma vez e o dentinho congelava); sem a tela, nos intervalos livres
+const cede = () => new Promise((r) => setTimeout(r, 0));
+const alisa = (a) => { const o = malhas["Osso_" + a]; if (o && !o.userData.geoOriginal) { o.userData.geoOriginal = o.geometry; OSSO_LISO[a] = ossoLiso(o.geometry); } };
+// todas as peças escondidas (fio, placa, raio-X...) compilam já, em paralelo; senão cada uma travava a rolagem na primeira vez que aparece
+const compila = () => (renderer.compileAsync ? renderer.compileAsync(cena, cam).catch(() => {}) : Promise.resolve());
+let compilado;
+// a margem da gengiva (inflamação) também é calculada aqui, com os dentes na posição de partida
+// (o aquecimento põe tudo pela metade: calcular lá deixava a margem no lugar errado)
+if (comTela) compilado = (async () => {
+  await cede(); alisa("Sup"); await cede(); alisa("Inf");
+  for (const a of ["Sup", "Inf"]) { await cede(); if (!margemPronta[a]) calculaMargem(a); }
+  await cede(); await compila();
+})();
+else {
+  const ocioso = window.requestIdleCallback || ((f) => setTimeout(f, 200));
+  for (const a of ["Sup", "Inf"]) ocioso(() => alisa(a), { timeout: 4000 });
+  compilado = new Promise((r) => ocioso(() => compila().then(r), { timeout: 5000 }));
 }
 /* gengiva de verdade: junto dos dentes, a gengiva presa (firme, da cor da gengiva); uns 8 mm acima, a mucosa,
    mais vermelha e fina, que vira o lábio. Aqui: a cor escurece para a mucosa e some antes de virar o contorno do osso */
@@ -909,12 +935,23 @@ function calculaMargem(a) {
     }
   }
   if (!pts.length) return;
+  // grade de 4,5 mm: além dessa distância o valor é zero, então cada ponto da gengiva só olha as 27 células em volta
+  // (antes comparava com todos os pontos dos dentes: ~140 ms no computador, quase 1 s no celular, num quadro só)
+  const CEL_M = 0.0045, grade = new Map(), chave = (x, y, z) => x + "," + y + "," + z;
+  for (const p of pts) {
+    const ch = chave(Math.floor(p.x / CEL_M), Math.floor(p.y / CEL_M), Math.floor(p.z / CEL_M));
+    let l = grade.get(ch); if (!l) grade.set(ch, (l = [])); l.push(p);
+  }
   const pos = g.geometry.attributes.position, attr = g.geometry.attributes.aMargem, v = new THREE.Vector3();
   for (let k = 0; k < pos.count; k++) {
     v.fromBufferAttribute(pos, k).applyMatrix4(g.matrixWorld);
+    const cx = Math.floor(v.x / CEL_M), cy = Math.floor(v.y / CEL_M), cz = Math.floor(v.z / CEL_M);
     let d2 = Infinity;
-    for (let j = 0; j < pts.length; j++) { const d = v.distanceToSquared(pts[j]); if (d < d2) d2 = d; }
-    attr.setX(k, 1 - THREE.MathUtils.smoothstep(Math.sqrt(d2), 0.001, 0.0045));
+    for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (let l = -1; l <= 1; l++) {
+      const lista = grade.get(chave(cx + i, cy + j, cz + l)); if (!lista) continue;
+      for (const q of lista) { const d = v.distanceToSquared(q); if (d < d2) d2 = d; }
+    }
+    attr.setX(k, d2 === Infinity ? 0 : 1 - THREE.MathUtils.smoothstep(Math.sqrt(d2), 0.001, 0.0045));
   }
   attr.needsUpdate = true;
   // em cima a gengiva inchada desce sobre o dente; embaixo, sobe. A direção vai para o espaço da malha
@@ -1034,8 +1071,57 @@ let assinAnt = [], desenhou = false, ultDesenho = 0;
    com raio-X e lente juntos. Cada efeito que existe em alguma parada é montado e enviado à placa de vídeo agora,
    e não no meio da rolagem (no celular, montar um efeito leva de 100 a 500 ms: era a travada ao chegar numa parada nova) */
 const AQUECE = comTela && !calmo ? [0.5, 1, 0] : [];
-let aquece = comTela ? -1 : AQUECE.length, guardaFlags = null;   // -1: esperando os efeitos compilarem
-if (comTela) compilado.then(() => { avisa(0.9); aquece = 0; });
+let aquece = comTela ? -1 : AQUECE.length, guardaFlags = null;   // -1: esperando os efeitos compilarem; -2: enviando as malhas
+if (comTela) compilado.then(() => { avisa(0.88); aquece = -2; });
+
+/* envio das malhas aos poucos: no primeiro desenho a placa de vídeo recebia todas as malhas e as deformações do sorriso
+   de uma vez (~300 ms no computador, mais de 1 s num celular: o joguinho congelava). Aqui vão algumas por quadro,
+   desenhadas num único pixel. Cada cópia usa a mesma geometria e o mesmo material da peça, então o que sobe fica guardado
+   para a peça de verdade, e o programa da placa de vídeo é o mesmo já compilado (as luzes entram na mesma camada) */
+// aqueceFase: 0 = estado novo, 1 = compilando aos poucos, 3 = esperando a placa de vídeo, 2 = pronto para desenhar.
+// Enquanto "promessas" existe, desenhar só anota as peças; elas compilam algumas por quadro (compilar todas juntas levava ~180 ms)
+let aqueceFase = 0, promessas = null, filaComp = [], pendentes = [];
+const desenhaDeVerdade = renderer.render.bind(renderer);
+renderer.render = (s, c) => {
+  if (!promessas) return desenhaDeVerdade(s, c);
+  const mask = c.layers.mask;
+  s.traverse((o) => { if (o.material && (o.isMesh || o.isLine || o.isPoints)) filaComp.push([o, c, mask, s]); });
+};
+function compilaPedaco() {
+  const t0 = performance.now();
+  while (filaComp.length && performance.now() - t0 < 5) {
+    const [o, c, mask, s] = filaComp.shift(), antes = c.layers.mask;
+    c.layers.mask = mask;
+    try { pendentes.push(renderer.compileAsync ? renderer.compileAsync(o, c, s).catch(() => {}) : (renderer.compile(o, c, s), Promise.resolve())); } catch (e) {}
+    c.layers.mask = antes;
+  }
+  if (!filaComp.length) { const p = pendentes; pendentes = []; aqueceFase = 3; Promise.all(p).then(() => { aqueceFase = 2; }); }
+}
+const SOBE = 3, grupoSobe = new THREE.Group(), filaSobe = [];
+cena.traverse((o) => { if (o.isMesh && o.geometry && !o.isInstancedMesh && !o.isSkinnedMesh) filaSobe.push(o); if (o.isLight) o.layers.enable(SOBE); });
+const totalSobe = filaSobe.length || 1;
+let porQuadro = 4;
+function sobePedaco() {
+  grupoSobe.clear();
+  for (let i = 0; i < porQuadro && filaSobe.length; i++) {
+    const o = filaSobe.shift();
+    const c = new THREE.Mesh(o.geometry, o.material);
+    c.frustumCulled = false; c.layers.set(SOBE); c.renderOrder = o.renderOrder;
+    grupoSobe.add(c);
+  }
+  if (!grupoSobe.parent) cena.add(grupoSobe);
+  const t0 = performance.now(), camadas = cam.layers.mask;
+  cam.layers.set(SOBE);
+  renderer.setScissorTest(true); renderer.setScissor(0, 0, 1, 1);
+  renderer.render(cena, cam);
+  renderer.setScissorTest(false);
+  cam.layers.mask = camadas;
+  // quadro rápido: manda mais no próximo; lento: menos
+  const gasto = performance.now() - t0;
+  porQuadro = gasto < 6 ? Math.min(16, porQuadro + 2) : Math.max(1, porQuadro - 2);
+  avisa(0.88 + 0.07 * (1 - filaSobe.length / totalSobe));
+  if (!filaSobe.length) { grupoSobe.clear(); cena.remove(grupoSobe); aquece = 0; }
+}
 function aquecimento() {
   if (aquece === 0) guardaFlags = flags;
   if (aquece < AQUECE.length && !pulaAquece) {
@@ -1058,6 +1144,9 @@ function quadro(t) {
   requestAnimationFrame(quadro);
   if (ritmo.limite && t - ritmo.ult < ritmo.limite) return;   // limite de quadros (sem placa de vídeo, ou celular lento)
   if (aquece === -1) return;   // efeitos ainda compilando em paralelo: desenhar agora obrigaria a esperar por eles
+  if (aquece === -2) { sobePedaco(); return; }
+  if (aqueceFase === 1) { compilaPedaco(); return; }   // efeitos deste estado do aquecimento: alguns por quadro
+  if (aqueceFase === 3) return;                         // a placa de vídeo termina de montar em paralelo
   // os quadros do aquecimento e os da tela de carregamento são lentos de propósito: não contam na medição do ritmo
   if (visivel && ritmo.ult && desenhou && aquece === Infinity && !segura && document.visibilityState === "visible") {
     const gasto = t - ritmo.ult;
@@ -1447,6 +1536,9 @@ function quadro(t) {
   desenhou = !igual || t - ultDesenho > 2000;   // de 2 em 2 s desenha mesmo parado (o navegador pode ter descartado o desenho)
   if (!desenhou) return;
   ultDesenho = t;
+  // aquecimento em duas passadas por estado: primeiro só compila em paralelo o que este estado usa (sem travar o jogo);
+  // quando ficar pronto, desenha de verdade
+  if (aquecendo && aquece >= 0 && aquece < AQUECE.length && !pulaAquece && aqueceFase === 0) promessas = [];
   renderer.clear(true, true, true);
   cam.layers.set(0);
   if (xr < 0.98) renderer.render(cena, cam);
@@ -1489,7 +1581,9 @@ function quadro(t) {
     formaBorda.visible = xr < 0.5;   // no raio-X o fundo inteiro é desenhado: a borda viraria riscos soltos no escuro
     renderer.render(cenaForma, camMascara);
   }
-  if (aquecendo && aquece >= 0) aquece++;
+  if (promessas) {
+    promessas = null; aqueceFase = 1;
+  } else if (aquecendo && aquece >= 0) { aquece++; aqueceFase = 0; }
 }
 requestAnimationFrame(quadro);
-window.__rosto3d = { cena, cam, atual, alvo, dentes, renderer };
+window.__rosto3d = { cena, cam, atual, alvo, dentes, renderer, faixa: LEVE ? "leve" : FRACO ? "fraco" : "normal" };
