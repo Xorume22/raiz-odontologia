@@ -299,6 +299,18 @@
     if (n) { ev.preventDefault(); toast(T_("Esta página ainda não existe no esboço. Ela segue o mesmo modelo da página do implante.")); }
   });
 
+  // celular: o botão fixo do rodapé some enquanto outro botão de agendar está na tela
+  // (na primeira tela apareciam dois "Agendar avaliação" quase colados)
+  const fixoZap = document.querySelector(".zap-fixo");
+  if (fixoZap && "IntersectionObserver" in window) {
+    const vistos = new Set();
+    const io = new IntersectionObserver((ents) => {
+      for (const en of ents) en.isIntersecting ? vistos.add(en.target) : vistos.delete(en.target);
+      document.body.classList.toggle("cta-na-tela", vistos.size > 0);
+    }, { rootMargin: "0px 0px -60px 0px" });
+    document.querySelectorAll("[data-zap]:not(.zap-fixo)").forEach((a) => io.observe(a));
+  }
+
   const menu = document.getElementById("menu");
   const abre = document.querySelectorAll("[data-abre-menu]");
   if (menu) {

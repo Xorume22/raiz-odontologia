@@ -36,13 +36,19 @@ try {
 // celular e tablet (tela de toque): GPU mais fraca e tela com 2,5 a 3 vezes mais pixels.
 // Lá o rosto é o fundo da tela inteira (CSS), a cabeça não "respira" sozinha e só se desenha um quadro novo quando algo muda
 const CEL = matchMedia("(pointer: coarse)").matches;
+// celular, meta de 60 quadros por segundo: o verniz (clearcoat) e o brilho de tecido (sheen) calculam a luz duas vezes por pixel.
+// Lá eles ficam sempre em zero (o material usa o caminho simples); no computador nada muda.
+// Feito no protótipo, antes de criar qualquer material: nenhum material liga o efeito depois e obriga a recompilar no meio da rolagem
+if (CEL) for (const p of ["clearcoat", "sheen", "iridescence"]) {
+  Object.defineProperty(THREE.MeshPhysicalMaterial.prototype, p, { get() { return 0; }, set() {}, configurable: true });
+}
 // teto de pixels por quadro: tela ultralarga ou 4K não pode multiplicar o trabalho sem limite
 const TETO_PX = LEVE ? 300000 : 2400000;
 let mudou = 0;    // sobe a cada mudança que não passa pelos números suaves (tamanho da tela): pede um quadro novo
 let escala = 1;   // cai sozinha se os quadros ficarem lentos e volta quando sobra tempo (ver "ritmo" no laço)
 // celular: até 1,6 pixel por ponto e nunca abaixo de ~1,1 (antes caía até 0,3 e o rosto ficava borrado e serrilhado)
 const ESCALA_MIN = CEL ? 0.7 : 0.3;
-const razao = (w, h) => Math.max(CEL ? 1 : 0.3, Math.min(Math.min(devicePixelRatio, CEL ? 1.6 : innerWidth < 760 ? 1.4 : 1.75), Math.sqrt(TETO_PX / (w * h))) * escala);
+const razao = (w, h) => Math.max(CEL ? 1 : 0.3, Math.min(Math.min(devicePixelRatio, CEL ? 1.5 : innerWidth < 760 ? 1.4 : 1.75), Math.sqrt(TETO_PX / (w * h))) * escala);
 renderer.toneMapping = THREE.NeutralToneMapping;
 renderer.toneMappingExposure = 1.0;
 renderer.autoClear = false;
@@ -1056,7 +1062,15 @@ function quadro(t) {
   if (visivel && ritmo.ult && desenhou && aquece === Infinity && !segura && document.visibilityState === "visible") {
     const gasto = t - ritmo.ult;
     if (gasto < 500) { ritmo.soma += gasto; ritmo.n++; }
-    if (ritmo.n >= 30) {
+    if (ritmo.n >= 30 && CEL) {
+      // celular: a meta é 60 quadros por segundo. Lento (abaixo de ~50), primeiro tira pixels, aos poucos, até o piso;
+      // só se ainda assim ficar muito lento (abaixo de 25) trava em 30 constantes. Sobrando tempo, os pixels voltam
+      const media = ritmo.soma / ritmo.n;
+      if (media > 20 && escala > ESCALA_MIN + 0.01) { escala = Math.max(ESCALA_MIN, escala * 0.9); ajusta(); ritmo.folga = 0; }
+      else if (media > 40 && !ritmo.limite) ritmo.limite = 30;
+      else if (media < 15 && escala < 1 && ++ritmo.folga >= 4) { escala = Math.min(1, escala / 0.9); ajusta(); ritmo.folga = 0; }
+      ritmo.soma = 0; ritmo.n = 0;
+    } else if (ritmo.n >= 30) {
       const media = ritmo.soma / ritmo.n;
       if (media > (ritmo.limite ? 45 : 40)) {
         if (CEL && !ritmo.limite) ritmo.limite = 30;

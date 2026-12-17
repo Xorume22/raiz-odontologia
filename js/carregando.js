@@ -1,8 +1,9 @@
 /* Tela de carregamento das páginas com rosto 3D.
    Enquanto o modelo baixa e o js/rosto3d.js prepara todos os efeitos de antemão (para não travar depois, na rolagem),
    um joguinho: o dentinho corre e pula as cáries. Toque, clique, espaço ou seta para cima: pula (dá para pular duas vezes no ar).
-   O 3D avisa o andamento pelo evento "carga" (0 a 1) e "rosto-pronto" quando acabou; aí a tela comemora e sai.
-   Se o 3D falhar ou demorar demais, a tela sai do mesmo jeito (o site nunca fica preso nela). */
+   O 3D avisa o andamento pelo evento "carga" (0 a 1) e "rosto-pronto" quando acabou; aí a tela comemora e mostra "Entrar no site".
+   A tela só sai quando o cliente toca nesse botão. Se o 3D falhar ou parar de avançar, o botão aparece com um aviso
+   (o site nunca fica preso nela). */
 (() => {
   const html = document.documentElement;
   if (!html.classList.contains("abrindo")) return;
@@ -15,11 +16,11 @@
   try { if (!lang) lang = localStorage.getItem("raiz-lang"); } catch (e) {}
   const TXT = {
     pt: { titulo: "Ajude o dentinho a fugir da cárie", dica: toque ? "Toque na tela para pular" : "Clique ou aperte espaço para pular",
-      carga: "Preparando o rosto 3D", pronto: "Pronto! Entrando no site", placar: "Cáries puladas", recorde: "recorde", ops: "Ops! Escova nele!", entrar: "Entrar agora" },
+      carga: "Preparando o rosto 3D", pronto: "Rosto 3D pronto", lento: "A internet está lenta. Você já pode entrar: o rosto aparece quando chegar", placar: "Cáries puladas", recorde: "recorde", ops: "Ops! Escova nele!", entrar: "Entrar no site" },
     en: { titulo: "Help the little tooth escape the cavities", dica: toque ? "Tap the screen to jump" : "Click or press space to jump",
-      carga: "Preparing the 3D face", pronto: "Ready! Opening the site", placar: "Cavities jumped", recorde: "best", ops: "Oops! Brush it off!", entrar: "Enter now" },
+      carga: "Preparing the 3D face", pronto: "3D face ready", lento: "Slow connection. You can go in now: the face appears when it arrives", placar: "Cavities jumped", recorde: "best", ops: "Oops! Brush it off!", entrar: "Enter the site" },
     es: { titulo: "Ayuda al dientito a escapar de las caries", dica: toque ? "Toca la pantalla para saltar" : "Haz clic o pulsa espacio para saltar",
-      carga: "Preparando el rostro 3D", pronto: "¡Listo! Entrando al sitio", placar: "Caries saltadas", recorde: "récord", ops: "¡Uy! ¡A cepillarlo!", entrar: "Entrar ahora" },
+      carga: "Preparando el rostro 3D", pronto: "Rostro 3D listo", lento: "La conexión está lenta. Ya puedes entrar: el rostro aparece cuando llegue", placar: "Caries saltadas", recorde: "récord", ops: "¡Uy! ¡A cepillarlo!", entrar: "Entrar al sitio" },
   }[lang === "en" || lang === "es" ? lang : "pt"];
 
   /* ---------- a tela ---------- */
@@ -55,37 +56,34 @@
   document.addEventListener("carga", (e) => { const v = Math.min(1, +e.detail || 0); if (v > real) { real = v; ultimoAvanco = performance.now(); } });
   document.addEventListener("rosto-pronto", () => { real = 1; pronto = true; quandoPronto(); });
   // falhou (sem WebGL, erro no 3D): o head tira a classe "tem3d"; aí não há o que esperar
-  new MutationObserver(() => { if (!html.classList.contains("tem3d")) fecha(true); }).observe(html, { attributes: true, attributeFilter: ["class"] });
-  // trava de segurança: internet lenta pode levar mais de 20 s e tudo bem, desde que esteja andando.
-  // Parado 15 s (ou 60 s no total), a tela sai e o rosto aparece quando chegar
-  const fica = /[?&]carga=fica\b/.test(location.search);   // só para conferência: a tela fica até clicar em "Entrar agora"
+  // (a tela continua esperando o clique, com o aviso de que o rosto não veio)
+  new MutationObserver(() => { if (!html.classList.contains("tem3d")) quandoPronto(TXT.lento); }).observe(html, { attributes: true, attributeFilter: ["class"] });
+  // trava de segurança: internet lenta pode levar mais de 20 s e tudo bem, desde que esteja andando
   const vigia = setInterval(() => {
     if (fechando) return clearInterval(vigia);
     const agora = performance.now();
     // o rosto já está na tela sem nunca ter avisado o andamento: é um rosto3d.js antigo, que não conversa com esta tela
-    if (!pronto && real === 0 && document.querySelector(".vivo")) return fecha();
-    if (!fica && !pronto && (agora - ultimoAvanco > 15000 || agora - inicio > 60000)) fecha(true);
+    if (!pronto && real === 0 && document.querySelector(".vivo")) return quandoPronto();
+    // parado 15 s (ou 60 s no total): o botão aparece com o aviso de internet lenta; a tela continua esperando o clique
+    if (!pronto && (agora - ultimoAvanco > 15000 || agora - inicio > 60000)) quandoPronto(TXT.lento);
   }, 1000);
 
   let melhor = 0; try { melhor = +localStorage.getItem("raiz-dente-recorde") || 0; } catch (e) {}
   if (melhor) placarRec.textContent = ` · ${TXT.recorde} ${melhor}`;
 
-  function quandoPronto() {
-    estadoTxt.textContent = TXT.pronto;
-    if (fica) { btEntrar.hidden = false; return; }   // conferência: o jogo continua até clicar em "Entrar agora"
-    // quem pediu menos movimento não tem jogo para ver: sai na hora
-    if (calmo) return fecha();
-    // pronto: "Entrar agora" aparece para quem quer seguir já
+  // decisão do dono (16/12/2026): a tela nunca sai sozinha. Quando o rosto terminou de baixar e de ser preparado,
+  // o dentinho comemora, aparece "Entrar no site" e quem decide a hora de entrar é o cliente
+  function quandoPronto(aviso) {
+    if (fechando) return;
+    if (!aviso && pronto) {
+      estadoTxt.textContent = TXT.pronto;
+      // pulinho de comemoração por 1,6 s; depois o jogo continua para quem quiser seguir jogando
+      comemora = 1; setTimeout(() => { comemora = 0; }, 1600);
+    } else if (aviso && !pronto) estadoTxt.textContent = aviso;
+    if (!btEntrar.hidden) return;
     btEntrar.hidden = false;
-    // tempo mínimo de 3 s na tela (decisão do dono, 16/12/2026): mesmo com tudo guardado no navegador, o dentinho aparece.
-    // O jogo segue até faltar o tempo do pulinho de comemoração (1,1 s) e aí comemora e sai
-    const MINIMO = 3000, PULINHO = 1100;
-    const resta = MINIMO - (performance.now() - inicio);
-    setTimeout(() => {
-      if (fechando) return;
-      comemora = 1;
-      setTimeout(fecha, jogou ? 2200 : PULINHO);   // quem está jogando ganha um pouco mais
-    }, Math.max(0, resta - PULINHO));
+    tela.classList.add("pronta");
+    // sem foco automático no botão: quem está jogando com a barra de espaço entraria sem querer
   }
   btEntrar.addEventListener("click", (e) => { e.stopPropagation(); fecha(); });
 
@@ -138,7 +136,8 @@
     // andamento: a barra persegue o valor real sem pular
     const alvoP = pronto ? 1 : Math.max(real, Math.min(0.12, (performance.now() - inicio) / 9000));
     mostrado += (alvoP - mostrado) * Math.min(1, dt * 6);
-    const pct = Math.round(mostrado * 100);
+    // pronto: o número já diz 100% (a barra ainda termina de encher suave); antes ficava "pronto 60%" por um instante
+    const pct = pronto ? 100 : Math.round(mostrado * 100);
     barraI.style.transform = `scaleX(${mostrado.toFixed(3)})`;
     if (estadoN.textContent !== pct + "%") { estadoN.textContent = pct + "%"; barra.setAttribute("aria-valuenow", pct); }
     if (calmo || !W) return;

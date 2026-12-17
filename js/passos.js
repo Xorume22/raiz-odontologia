@@ -42,7 +42,9 @@
         document.dispatchEvent(new Event("rosto"));
         aoTrocar && aoTrocar(k, q, e);
       }
-      addEventListener("scroll", () => requestAnimationFrame(tick), { passive: true });
+      // um cálculo por quadro, no máximo (o celular dispara vários eventos de rolagem no mesmo quadro)
+      let pedido = 0;
+      addEventListener("scroll", () => { if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; tick(); }); }, { passive: true });
       addEventListener("resize", tick);
       tick();
       return { atualiza() { chave = ""; tick(); } };
