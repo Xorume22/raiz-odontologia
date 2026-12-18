@@ -92,6 +92,10 @@
     tela.classList.add("sai");
     const fim = () => {
       tela.remove(); html.classList.remove("abrindo");
+      // um toque que já vinha (o jogo ensina a tocar várias vezes) não abre link nenhum logo depois que a tela sai
+      const ate = performance.now() + 500;
+      const barra = (e) => { if (performance.now() < ate) { e.preventDefault(); e.stopPropagation(); } else document.removeEventListener("click", barra, true); };
+      document.addEventListener("click", barra, true);
       document.dispatchEvent(new Event("carga-fechou"));   // o rosto 3D começa a se formar agora
     };
     if (calmo || falhou) fim(); else setTimeout(fim, 450);

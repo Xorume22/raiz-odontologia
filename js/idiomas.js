@@ -4,7 +4,7 @@
   if (window.__DIC) return;
   let l = new URLSearchParams(location.search).get("lang");
   try { if (!l) l = localStorage.getItem("raiz-lang"); } catch (e) {}
-  if (l === "en" || l === "es") { window.__DIC = "baixando"; document.write('<script src="js/idiomas-dic.js?v=20261217b"><\/script><script src="js/idiomas.js?v=20261217b"><\/script>'); }
+  if (l === "en" || l === "es") { window.__DIC = "baixando"; document.write('<script src="js/idiomas-dic.js?v=20261218c"><\/script><script src="js/idiomas.js?v=20261218c"><\/script>'); }
 })();
 if (window.__DIC !== "baixando") {
 /* Três línguas: português (original), inglês e espanhol.

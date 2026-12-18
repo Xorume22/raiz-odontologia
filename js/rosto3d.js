@@ -38,7 +38,8 @@ const FRACO = !LEVE && (/[?&]fraco\b/.test(location.search)
   || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4 && matchMedia("(pointer: coarse)").matches));
 let renderer;
 try {
-  renderer = new THREE.WebGLRenderer({ canvas, antialias: !LEVE, alpha: true, stencil: true, powerPreference: "high-performance" });
+  // celular: modo padrão (no Safari do iPhone, "high-performance" já derrubou cenas para 20 quadros por segundo)
+  renderer = new THREE.WebGLRenderer({ canvas, antialias: !LEVE, alpha: true, stencil: true, powerPreference: matchMedia("(pointer: coarse)").matches ? "default" : "high-performance" });
 } catch (err) { canvas.remove(); document.documentElement.classList.remove("tem3d"); throw err; } // sem WebGL: fica a imagem parada
 // celular e tablet (tela de toque): GPU mais fraca e tela com 2,5 a 3 vezes mais pixels.
 // Lá o rosto é o fundo da tela inteira (CSS), a cabeça não "respira" sozinha e só se desenha um quadro novo quando algo muda
@@ -156,7 +157,12 @@ pele.traverse((m) => {
         "#include <lights_physical_fragment>\n" +
         "#ifdef USE_SHEEN\n material.sheenColor *= 1.0 - vMuc;\n#endif\n" +
         "#ifdef USE_CLEARCOAT\n material.clearcoat *= 1.0 - 0.75 * vMuc;\n#endif\n" +
-        " material.roughness = mix(material.roughness, 0.62, vMuc);");
+        " material.roughness = mix(material.roughness, 0.62, vMuc);")
+        // janela da boca: dentro da elipse a pele some; fora ela fica inteira (a mucosa de dentro da bochecha não aparece)
+        // e a pele clareia (de perto, com a luz da boca, ela ficava cinza): marfim claro como a gengiva some
+        .replace("#include <dithering_fragment>", "gl_FragColor.a = mix(gl_FragColor.a, janela() * (1.0 - vMuc), uJanK);\n" +
+          " gl_FragColor.rgb = mix(gl_FragColor.rgb, uJanCor, 0.55 * uJanK);\n#include <dithering_fragment>");
+      comJanela(sh);
     };
     m.material.customProgramCacheKey = () => "peleMucosa";
   } else if (nome.startsWith("Boca_Interior")) {
@@ -183,10 +189,14 @@ const matsBoca = [...new Set(malhasPele.map((m) => m.material).filter((mt) => !m
 const matFundo = []; if (fundo) fundo.traverse((m) => { if (m.isMesh) matFundo.push(m.material); });
 const FUNDO_ESCURO = new THREE.Color(0x1c0708), FUNDO_MUCOSA = lin(0.24, 0.07, 0.08);
 
-const DENTE_BRANCO = lin(0.90, 0.87, 0.80), DENTE_AMARELO = lin(0.87, 0.70, 0.49);   // âmbar: com a luz fria perto da boca, o amarelo antigo puxava para o verde-oliva
+const DENTE_ESTUDIO = lin(0.97, 0.96, 0.93);
+const DENTE_MARFIM = lin(0.95, 0.91, 0.82), DENTE_MARFIM_E = lin(0.95, 0.91, 0.82).multiplyScalar(0.035);
+const DENTE_BRANCO = lin(0.90, 0.87, 0.80),DENTE_AMARELO = lin(0.87, 0.70, 0.49);   // âmbar: com a luz fria perto da boca, o amarelo antigo puxava para o verde-oliva
 const matDente = new THREE.MeshPhysicalMaterial({ color: DENTE_BRANCO.clone(), roughness: 0.22, clearcoat: 0.4, clearcoatRoughness: 0.15, sheen: 0.3, sheenColor: 0xfff8ee });
 // gengiva rosa mais apagada: no canto da boca ela aparecia como uma mancha vermelha no rosto de porcelana
-const matGengiva = new THREE.MeshPhysicalMaterial({ color: lin(0.52, 0.27, 0.26), roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.35 });
+// v25: sheen avermelhado = luz espalhada por baixo da superfície (a borda da gengiva fica macia e quente, como tecido;
+// sem ele parecia borracha). three.js não tem SSS de verdade em tempo real; o sheen é o substituto barato
+const matGengiva = new THREE.MeshPhysicalMaterial({ color: lin(0.52, 0.27, 0.26), roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.35, sheen: 0.45, sheenColor: lin(1.0, 0.45, 0.42), sheenRoughness: 0.55 });
 const matMetal = new THREE.MeshStandardMaterial({ color: 0xc9ced4, metalness: 1, roughness: 0.28 });
 // o fio se desenha de um lado ao outro: um plano de corte anda pela arcada
 const corteFio = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
@@ -214,16 +224,82 @@ const matSome = new THREE.MeshBasicMaterial({ colorWrite: false, depthWrite: fal
    arredondadas e descem um pouco sobre o dente. aMargem (0 a 1) diz quão perto da coroa está cada ponto da gengiva;
    é calculada na primeira vez que a gengiva inflama (calculaMargem). Desinflamar = voltar à forma fina e recortada */
 const INCHA = { value: 0 };
+/* janela da boca (página da gengiva): como nas ilustrações de clínica, a pele fica inteira e só some numa elipse em volta
+   da boca; a gengiva e o osso clareiam até a cor da pele na beirada da elipse, então a gengiva se funde no rosto
+   (antes a pele inteira ficava translúcida e aparecia a borda dura da gengiva, cara de dentadura) */
+const JAN = { uJanC: { value: new THREE.Vector3() }, uJanR: { value: new THREE.Vector2(0.03, 0.02) }, uJanK: { value: 0 }, uCorK: { value: 0 }, uJanCor: { value: lin(0.90, 0.88, 0.84) } };
+const JAN_V = "varying vec3 vJanP;\n", JAN_VP = "\n vJanP = (modelMatrix * vec4(transformed, 1.0)).xyz;";
+const JAN_F = "uniform vec3 uJanC;\nuniform vec2 uJanR;\nuniform float uJanK;\nuniform float uCorK;\nuniform vec3 uJanCor;\nvarying vec3 vJanP;\n" +
+  // embaixo a elipse é mais alta (a gengiva de baixo aparecia pouco); a pele volta mais cedo em cima
+  "float janela() { vec2 d = (vJanP.xy - uJanC.xy) / uJanR; d.y *= d.y < 0.0 ? 0.92 : 1.0; return smoothstep(0.72, 1.0, length(d)); }\n" +
+  // corredor bucal: nas fotos os dentes de trás ficam na sombra da bochecha (sem isto a arcada parecia uma dentadura chapada)
+  "float corredor() { return 1.0 - 0.45 * uCorK * smoothstep(0.35, 0.85, abs(vJanP.x - uJanC.x) / uJanR.x); }\n";
+function comJanela(sh) {
+  Object.assign(sh.uniforms, JAN);
+  sh.vertexShader = JAN_V + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>" + JAN_VP);
+  sh.fragmentShader = JAN_F + sh.fragmentShader;
+}
+const VEST = { value: 0 };
 function incha(mat, malha) {
   const g = malha.geometry;
   if (!g.attributes.aMargem) g.setAttribute("aMargem", new THREE.BufferAttribute(new Float32Array(g.attributes.position.count), 1));
-  const u = { uInch: INCHA, uCoroa: { value: new THREE.Vector3(0, -1, 0) }, uEsc: { value: 1 } };
+  if (!g.attributes.aBorda) g.setAttribute("aBorda", new THREE.BufferAttribute(new Float32Array(g.attributes.position.count), 1));
+  const u = { uInch: INCHA, uCoroa: { value: new THREE.Vector3(0, -1, 0) }, uEsc: { value: 1 }, uCorM: { value: lin(0.55, 0.06, 0.11) },
+    uVest: VEST, uVBorda: { value: 0 }, uVDir: { value: 1 } };
   mat.userData.incha = u;
+  mat.transparent = true;   // para sumir no vestíbulo (página da gengiva); no resto a gengiva fica com alfa 1
+  // como nas fotos de gengivite: o vermelho-escuro (quase vinho) fica na borda e nas papilas, que incham redondas e
+  // rolam sobre o dente; mais longe dos dentes a gengiva continua rosa. A borda inchada fica lisa e brilhante (sem o pontilhado)
   mat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, u);
-    sh.vertexShader = "attribute float aMargem;\nuniform float uInch;\nuniform vec3 uCoroa;\nuniform float uEsc;\n" + sh.vertexShader.replace("#include <begin_vertex>",
-      "#include <begin_vertex>\n float inchaM = uInch * aMargem * aMargem * (3.0 - 2.0 * aMargem);\n" +
-      " transformed += (normalize(objectNormal) * 0.0009 + uCoroa * 0.0006) * inchaM / uEsc;");
+    sh.vertexShader = "attribute float aMargem;\nattribute float aBorda;\nvarying float vBorda;\nuniform float uInch;\nuniform vec3 uCoroa;\nuniform float uEsc;\nvarying float vMargem;\nvarying vec3 vPosG;\nvarying float vAltG;\n" + sh.vertexShader.replace("#include <begin_vertex>",
+      "#include <begin_vertex>\n vBorda = aBorda;\n vPosG = position * uEsc;\n vAltG = (modelMatrix * vec4(transformed, 1.0)).y;\n float mS = aMargem * aMargem * (3.0 - 2.0 * aMargem);\n float inchaM = uInch * mS;\n vMargem = mS;\n" +
+      // borda enrolada: incha mais no meio da faixa da margem (arredonda) e desce sobre o dente
+      // (na ponta da papila empurra menos: ali as normais abrem e o empurrão virava espinho)
+      " float rola = uInch * smoothstep(0.1, 0.55, aMargem) * (1.0 - 0.65 * smoothstep(0.7, 1.0, aMargem));\n" +
+      // v25: o volume da gengivite vem da forma "Inflamada" (morph do Blender); aqui fica só um resto pequeno
+      " transformed += (normalize(objectNormal) * 0.00015 * rola) / uEsc;");
+    // pontilhado (casca de laranja) da gengiva sadia: relevo de ~0,4 mm feito no próprio pixel, sem textura.
+    // Some longe (quando o ponto fica menor que um pixel piscaria), na borda livre (que é lisa) e quando inflama
+    sh.fragmentShader = "varying float vBorda;\nuniform float uInch;\nuniform vec3 uCorM;\nuniform float uVest;\nuniform float uVBorda;\nuniform float uVDir;\nvarying float vMargem;\nvarying vec3 vPosG;\nvarying float vAltG;\n" +
+      // ruído de valor (pontos irregulares; com senos dava uma trama regular, parecia tecido)
+      "float hs3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }\n" +
+      "float pontilha(vec3 p) { vec3 q = p * 2600.0, i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f);\n" +
+      "  float a = mix(mix(hs3(i), hs3(i + vec3(1,0,0)), f.x), mix(hs3(i + vec3(0,1,0)), hs3(i + vec3(1,1,0)), f.x), f.y);\n" +
+      "  float b = mix(mix(hs3(i + vec3(0,0,1)), hs3(i + vec3(1,0,1)), f.x), mix(hs3(i + vec3(0,1,1)), hs3(i + vec3(1,1,1)), f.x), f.y);\n" +
+      "  float n = mix(a, b, f.z); return -n * n; }\n" +
+      // ruído suave (interpolado), para manchas de tom sem blocos
+      "float vn3(vec3 q) { vec3 i = floor(q), f = fract(q); f = f * f * (3.0 - 2.0 * f);\n" +
+      "  float a = mix(mix(hs3(i), hs3(i + vec3(1,0,0)), f.x), mix(hs3(i + vec3(0,1,0)), hs3(i + vec3(1,1,0)), f.x), f.y);\n" +
+      "  float b = mix(mix(hs3(i + vec3(0,0,1)), hs3(i + vec3(1,0,1)), f.x), mix(hs3(i + vec3(0,1,1)), hs3(i + vec3(1,1,1)), f.x), f.y);\n" +
+      "  return mix(a, b, f.z); }\n" +
+      sh.fragmentShader
+      .replace("#include <normal_fragment_maps>", "#include <normal_fragment_maps>\n" +
+        " { float esc = length(fwidth(vPosG)) * 2600.0;\n" +
+        "   float amp = 0.000035 * (1.0 - smoothstep(0.35, 1.1, esc)) * (1.0 - uInch) * (1.0 - smoothstep(0.55, 0.9, vMargem)) * (1.0 - janela() * uJanK);\n" +
+        "   if (amp > 0.0) { float h = pontilha(vPosG) * amp;\n" +
+        "     vec3 sx = dFdx(-vViewPosition), sy = dFdy(-vViewPosition); vec3 r1 = cross(sy, normal), r2 = cross(normal, sx);\n" +
+        "     float det = dot(sx, r1) * faceDirection; vec3 gr = sign(det) * (dFdx(h) * r1 + dFdy(h) * r2);\n" +
+        "     normal = normalize(abs(det) * normal - gr); } }")
+      .replace("#include <color_fragment>", "#include <color_fragment>\n" +
+        // v25: variação de tom de tecido vivo (manchas largas de ~3 mm, ±6%), em vez de uma cor chapada de plástico
+        " { float t = vn3(vPosG * 330.0) * 0.6 + vn3(vPosG * 110.0 + 7.0) * 0.4; diffuseColor.rgb *= 0.94 + 0.12 * t; }\n" +
+        // vermelho concentrado na borda e nas papilas; no inchaço mais forte aparecem pontinhos de sangue na borda (poucos)
+        " diffuseColor.rgb = mix(diffuseColor.rgb, uCorM, uInch * smoothstep(0.15, 0.95, vMargem) * 0.75);\n" +
+        // sangramento leve: só um fio vermelho-escuro, em trechos, colado na borda (como ao passar o fio dental)
+        " { float sg = smoothstep(0.72, 0.86, vn3(vPosG * 900.0)) * smoothstep(0.5, 0.95, vBorda) * smoothstep(0.45, 0.85, uInch);\n" +
+        "   diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.30, 0.012, 0.022), sg * 0.75); }\n" +
+        " diffuseColor.rgb = mix(diffuseColor.rgb, uJanCor, janela() * uJanK);")
+      .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor = mix(roughnessFactor, 0.22, uInch * smoothstep(0.1, 0.8, vMargem));")
+      // na beirada da janela a luz também some (só mudar a cor deixava o relevo das raízes como listras verticais)
+      // vestíbulo (página da gengiva, rosto translúcido): a gengiva presa (coral) vai uns 4 a 5 mm acima da margem;
+      // depois a mucosa, mais vermelha e escura, e então a gengiva some sem borda (antes o osso fazia um rolo de dentadura)
+      // v26: a linha onde a gengiva some ondula um pouco (era reta como régua)
+      .replace("#include <dithering_fragment>", " { float dv = (vAltG - uVBorda) * uVDir + (vn3(vPosG * 70.0) - 0.5) * 0.0028;\n" +
+        "   gl_FragColor.rgb *= mix(vec3(1.0), vec3(0.90, 0.64, 0.70), uVest * smoothstep(0.0075, 0.011, dv));\n" +
+        "   gl_FragColor.a *= 1.0 - uVest * smoothstep(0.0095, 0.0145, dv); }\n" +
+        " { float jw = janela() * uJanK; gl_FragColor.rgb = mix(gl_FragColor.rgb * corredor(), uJanCor * 0.93, smoothstep(0.25, 0.95, jw)); }\n#include <dithering_fragment>");
+    comJanela(sh);
   };
   return mat;
 }
@@ -309,9 +385,14 @@ matDente.onBeforeCompile = (sh) => {
     .replace("#include <color_fragment>", "#include <color_fragment>\n" +
       " float colo = 1.0 - smoothstep(0.0, 0.38, vCoroa), ponta = smoothstep(0.6, 0.97, vCoroa);\n" +
       " diffuseColor.rgb *= mix(vec3(1.0), vec3(0.95, 0.88, 0.74), colo * 0.6);\n" +
-      " diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.80, 0.85, 0.92), ponta * 0.5);")
+      " diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * vec3(0.80, 0.85, 0.92), ponta * 0.5);\n" +
+      // v25: sombra de contato onde a gengiva encosta (separa dente e gengiva) e periquimácias: faixas horizontais
+      // muito leves no esmalte (dente de verdade não é uma peça branca lisa)
+      " diffuseColor.rgb *= mix(0.78, 1.0, smoothstep(0.0, 0.09, vCoroa));\n" +
+      " diffuseColor.rgb *= 1.0 + 0.007 * sin(vCoroa * 95.0) * (1.0 - ponta);")
     .replace("#include <roughnessmap_fragment>", "#include <roughnessmap_fragment>\n roughnessFactor *= mix(1.0, 0.75, smoothstep(0.6, 0.97, vCoroa));")
-    .replace("#include <dithering_fragment>", " gl_FragColor.rgb += vec3(0.05, 0.055, 0.06) * smoothstep(0.95, 1.0, vCoroa);\n#include <dithering_fragment>");
+    .replace("#include <dithering_fragment>", " gl_FragColor.rgb += vec3(0.05, 0.055, 0.06) * smoothstep(0.95, 1.0, vCoroa);\n gl_FragColor.rgb *= corredor();\n#include <dithering_fragment>");
+  comJanela(sh);
 };
 const acessorios = { braquetes: [], fios: { antes: [], depois: [] } };
 const canais = {}, lentes = [], imp = {};
@@ -551,11 +632,8 @@ const alisa = (a) => { const o = malhas["Osso_" + a]; if (o && !o.userData.geoOr
 // todas as peças escondidas (fio, placa, raio-X...) compilam já, em paralelo; senão cada uma travava a rolagem na primeira vez que aparece
 const compila = () => (renderer.compileAsync ? renderer.compileAsync(cena, cam).catch(() => {}) : Promise.resolve());
 let compilado;
-// a margem da gengiva (inflamação) também é calculada aqui, com os dentes na posição de partida
-// (o aquecimento põe tudo pela metade: calcular lá deixava a margem no lugar errado)
 if (comTela) compilado = (async () => {
   await cede(); alisa("Sup"); await cede(); alisa("Inf");
-  for (const a of ["Sup", "Inf"]) { await cede(); if (!margemPronta[a]) calculaMargem(a); }
   await cede(); await compila();
 })();
 else {
@@ -576,7 +654,9 @@ function mucosa(mat) {
       "float dBorda = (vAltura - uBorda) * uDir;\n" +
       // some mais cedo (de 10 a 17 mm): o contorno de baixo do osso aparecia como um rolo ondulado, cara de dentadura
       " gl_FragColor.rgb *= mix(vec3(1.0), vec3(0.92, 0.58, 0.64), smoothstep(0.006, 0.012, dBorda));\n" +
-      " gl_FragColor.a *= 1.0 - smoothstep(0.010, 0.017, dBorda);\n#include <dithering_fragment>");
+      " gl_FragColor.a *= 1.0 - smoothstep(0.010, 0.017, dBorda);\n" +
+      " gl_FragColor.rgb = mix(gl_FragColor.rgb, uJanCor, janela() * uJanK);\n#include <dithering_fragment>");
+    comJanela(sh);
   };
   return mat;
 }
@@ -620,7 +700,7 @@ if (imp.Pino && imp.Pilar) for (const [arco, nomes] of Object.entries(PINOS_ARCO
 });
 const matProtese = matDente.clone(); matProtese.transparent = true;
 // prótese removível: base de acrílico rosa; na prova, cera rosa fosca. Gengiva inflamada: vermelho vivo
-const COR_ACRILICO = lin(0.74, 0.30, 0.36), COR_CERA = lin(0.82, 0.52, 0.50), COR_INFLAMADA = lin(0.64, 0.13, 0.12), COR_SAUDAVEL = lin(0.84, 0.47, 0.47), corBase = new THREE.Color();
+const COR_ACRILICO = lin(0.74, 0.30, 0.36), COR_CERA = lin(0.82, 0.52, 0.50), COR_INFLAMADA = lin(0.64, 0.13, 0.12), COR_SAUDAVEL = lin(0.84, 0.47, 0.47), COR_CORAL = lin(0.87, 0.55, 0.52)   /* v25: coral mais claro e menos saturado (fotos de gengiva sadia); antes salmão forte, cara de borracha */, corBase = new THREE.Color();
 const noArco = (n, arco) => arco === "ambos" ? true : !!arco && n.startsWith(arco);
 
 /* implante no dente que a pessoa marcou (página do implante). O pino, o pilar e o plano azul mudam de nó:
@@ -723,7 +803,7 @@ const CAM = { hero: { p: v3(dados.cam.hero.pos), a: v3(dados.cam.hero.alvo) }, p
 if (innerWidth > 760) { CAM.hero.p.y += 0.01; CAM.hero.a.y += 0.01; }
 
 /* valores que andam suave: pino, coroa, placa, lentes e obturação têm o próprio "relógio" (0 a 1) */
-const alvo = { sorriso: 0, perto: 0, alinhado: 1, amarelo: 0, raiox: 0, lente: 0, pino: 0, coroa: 0, placa: 0, facetas: 0, obtura: 0, dor: 0, frio: 0, bq: 0, fio: 0, tarde: 0, planoV: 0, prova: 0, restaura: 0, pinos: 0, protese: 0, base: 0, cera: 0, inflama: 0, vepele: 0, vao: 0, prepara: 0, ponte: 0, siso: 0, inclui: 0, extrai: 0, crianca: 0, idade: 0, atm: 0, abre: 0, preso: 0 };
+const alvo = { sorriso: 0, perto: 0, alinhado: 1, amarelo: 0, raiox: 0, lente: 0, pino: 0, coroa: 0, placa: 0, facetas: 0, obtura: 0, dor: 0, frio: 0, bq: 0, fio: 0, tarde: 0, planoV: 0, prova: 0, restaura: 0, pinos: 0, protese: 0, base: 0, cera: 0, inflama: 0, vepele: 0, janela: 0, vest: 0, vao: 0, prepara: 0, ponte: 0, siso: 0, inclui: 0, extrai: 0, crianca: 0, idade: 0, atm: 0, abre: 0, preso: 0 };
 const atual = { ...alvo };
 let flags = { braquete: false, fio: false, falta: false, marcar: false, um: false, arcada: null };
 let sobre = null;              // dente sob o mouse/dedo (página do implante)
@@ -786,6 +866,10 @@ function aplicaEstado() {
   alvo.abre = typeof e.abre === "number" ? e.abre : e.abre && !cicloATM ? 1 : 0;
   alvo.preso = e.preso ? 1 : 0;       // disco deslocado para a frente: estala ao abrir
   alvo.vepele = e.vepele ? 1 : 0;     // a pele fica quase transparente
+  // gengiva: a janela em volta da boca foi desligada (18/12 v24, pedido do dono): volta o rosto todo translúcido,
+  // como no implante. O código da janela fica, sem uso, caso volte
+  alvo.janela = 0;
+  alvo.vest = e.vepele && !e.arcada ? 1 : 0;   // gengiva: a própria gengiva some no vestíbulo, sem o osso por cima
   alvo.inflama = typeof e.inflama === "number" ? e.inflama : e.inflama ? 1 : 0;   // gengiva inflamada (0 a 1)
   alvo.bq = e.braquete ? 1 : 0;
   alvo.fio = e.fio ? 1 : 0;
@@ -811,11 +895,12 @@ function planoDaParada(i, e, q) {
     Object.assign(p, { az: giroMarcar.az, el: 14 + giroMarcar.el, h: innerWidth < 761 ? 0.064 : 0.082, mm: 100 });
   } else if (i === 1 && (e.arcada || e.vepele)) {   // vepele sem arcada: gengiva, de frente, com todos os dentes
     // protocolo: de frente, a arcada inteira; com os pinos, sobe para o osso e abre o quadro; com a prótese, 3/4 para dar volume
-    const baixo = e.arcada === "Inf", ambos = e.arcada === "ambos";
+    const baixo = e.arcada === "Inf", ambos = e.arcada === "ambos" || !e.arcada;   // gengiva: as duas arcadas no centro
     const raiz = e.pinos && !e.protese ? 1 : 0;
     // o centro do quadro vai para o meio da arcada com as raízes (a boca fica na borda dela): antes a arcada ficava no pé da tela
     const dy = ambos ? 0 : (baixo ? -1 : 1) * (0.008 * raiz - 0.009 * (1 - raiz));
     Object.assign(p, { y: BOCA.y + dy, az: e.protese ? 20 : 0, el: baixo ? 12 : 6, h: 0.088 + 0.014 * raiz, mm: 100 });
+    // gengiva: mesmo quadro do implante (18/12 v24: o close da boca foi reprovado pelo dono)
   } else if (i === 1 && e.atm) {
     // ATM: no raio-X, de lado, da articulação aos dentes da frente; sem raio-X, 3/4 para ver a boca abrir
     if (e.raiox) Object.assign(p, { x: 0, y: 1.501, z: 0.07, az: 88, el: 1, h: 0.118, mm: 200 });   // lente longa: os dois lados quase se sobrepõem, como na radiografia
@@ -921,6 +1006,7 @@ const tmpCentro = new THREE.Vector3();
 /* aMargem da gengiva (ver incha): distância de cada ponto da gengiva até a parte do dente que fica fora dela
    (coroa e colo, até 4 mm para dentro da borda). Até ~1 mm: incha inteiro; a partir de ~4,5 mm: nada */
 const margemPronta = {};
+let margemPendente = false;
 function calculaMargem(a) {
   margemPronta[a] = true;
   const g = malhas["Gengiva_" + a]; if (!g || !g.geometry.attributes.aMargem) return;
@@ -928,10 +1014,13 @@ function calculaMargem(a) {
   const caixa = new THREE.Box3().setFromObject(g), sup = a === "Sup", pts = [];
   for (const n of DENTES) {
     if (!n.startsWith(a)) continue;
-    const m = malhas[n], pos = m.geometry.attributes.position, passo = Math.max(1, Math.floor(pos.count / 400));
+    // metade da coroa junto do colo, medida em cada dente (aCoroa). Antes era uma altura única para a arcada:
+    // embaixo, onde a margem da frente fica mais baixa que a de trás, os incisivos ficavam de fora e não inflamavam
+    const m = malhas[n], pos = m.geometry.attributes.position, ac = m.geometry.attributes.aCoroa, passo = Math.max(1, Math.floor(pos.count / 400));
     for (let k = 0; k < pos.count; k += passo) {
-      const p = new THREE.Vector3().fromBufferAttribute(pos, k).applyMatrix4(m.matrixWorld);
-      if (sup ? p.y < caixa.min.y + 0.004 : p.y > caixa.max.y - 0.004) pts.push(p);
+      const c = ac ? ac.getX(k) : 0;
+      if (ac ? c > 0 && c < 0.45 : false) pts.push(new THREE.Vector3().fromBufferAttribute(pos, k).applyMatrix4(m.matrixWorld));
+      else if (!ac) { const p = new THREE.Vector3().fromBufferAttribute(pos, k).applyMatrix4(m.matrixWorld); if (sup ? p.y < caixa.min.y + 0.004 : p.y > caixa.max.y - 0.004) pts.push(p); }
     }
   }
   if (!pts.length) return;
@@ -942,7 +1031,7 @@ function calculaMargem(a) {
     const ch = chave(Math.floor(p.x / CEL_M), Math.floor(p.y / CEL_M), Math.floor(p.z / CEL_M));
     let l = grade.get(ch); if (!l) grade.set(ch, (l = [])); l.push(p);
   }
-  const pos = g.geometry.attributes.position, attr = g.geometry.attributes.aMargem, v = new THREE.Vector3();
+  const pos = g.geometry.attributes.position, attr = g.geometry.attributes.aMargem, borda = g.geometry.attributes.aBorda, v = new THREE.Vector3();
   for (let k = 0; k < pos.count; k++) {
     v.fromBufferAttribute(pos, k).applyMatrix4(g.matrixWorld);
     const cx = Math.floor(v.x / CEL_M), cy = Math.floor(v.y / CEL_M), cz = Math.floor(v.z / CEL_M);
@@ -951,9 +1040,11 @@ function calculaMargem(a) {
       const lista = grade.get(chave(cx + i, cy + j, cz + l)); if (!lista) continue;
       for (const q of lista) { const d = v.distanceToSquared(q); if (d < d2) d2 = d; }
     }
-    attr.setX(k, d2 === Infinity ? 0 : 1 - THREE.MathUtils.smoothstep(Math.sqrt(d2), 0.001, 0.0045));
+    attr.setX(k, d2 === Infinity ? 0 : 1 - THREE.MathUtils.smoothstep(Math.sqrt(d2), 0.0008, 0.0036));   // nas fotos o vermelho fica a ~3 mm da borda; acima, gengiva inserida rosada
+    // v27: faixa bem estreita (até ~1 mm do dente) só para o sangramento ficar colado na borda
+    borda.setX(k, d2 === Infinity ? 0 : 1 - THREE.MathUtils.smoothstep(Math.sqrt(d2), 0.0004, 0.0011));
   }
-  attr.needsUpdate = true;
+  attr.needsUpdate = true; borda.needsUpdate = true;
   // em cima a gengiva inchada desce sobre o dente; embaixo, sobe. A direção vai para o espaço da malha
   const u = GENGIVA["Gengiva_" + a].userData.incha;
   u.uEsc.value = g.matrixWorld.getMaxScaleOnAxis();
@@ -1023,6 +1114,22 @@ addEventListener("pointermove", (ev) => { mx = (ev.clientX / innerWidth) * 2 - 1
 const textoPalco = fixo.querySelector(".texto-palco"), barraTopo = document.querySelector(".barra");
 const emFundo = () => innerWidth <= 760 && !!textoPalco && getComputedStyle(textoPalco).position === "absolute";
 let tamAnt = "";
+// enquadramento do celular: anda suave quando o texto muda de altura (troca de passo), sem pulo
+const quadroAlvo = { livre: 0, topo: 0, w: 1, h: 1 }, quadroAtual = { livre: 0, topo: 0, w: 1, h: 1 };
+function aplicaQuadro() {
+  const { livre, topo, w, h } = quadroAtual, centro = topo + livre / 2;
+  cam.aspect = w / livre;
+  cam.setViewOffset(w, livre, 0, -(centro - livre / 2), w, h);
+}
+function andaQuadro(k) {
+  if (!quadroAtual.livre || !emFundo()) return false;
+  const d = quadroAlvo.livre - quadroAtual.livre, dt = quadroAlvo.topo - quadroAtual.topo;
+  if (Math.abs(d) < 0.5 && Math.abs(dt) < 0.5) {
+    if (d || dt) { quadroAtual.livre = quadroAlvo.livre; quadroAtual.topo = quadroAlvo.topo; aplicaQuadro(); cam.updateProjectionMatrix(); }
+    return false;
+  }
+  quadroAtual.livre += d * k; quadroAtual.topo += dt * k; aplicaQuadro(); cam.updateProjectionMatrix(); return true;
+}
 function ajusta() {
   const r = corpo.getBoundingClientRect();
   const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
@@ -1031,12 +1138,19 @@ function ajusta() {
   if (chave !== tamAnt) { tamAnt = chave; renderer.setPixelRatio(pr); renderer.setSize(w, h, false); }
   if (emFundo()) {
     const topo = Math.max(56, barraTopo ? barraTopo.getBoundingClientRect().bottom - r.top : 64);
-    const baseTexto = textoPalco.getBoundingClientRect().top - r.top;
+    // o espaço livre vai até o bloco de texto que está na tela (antes era o mais alto de todos: com a lista de dentes
+    // do começo, o rosto ficava pequeno em todos os passos, mesmo quando o texto era curto)
+    const ativo = textoPalco.querySelector(".bloco.on") || textoPalco;
+    const baseTexto = Math.min(textoPalco.getBoundingClientRect().bottom, ativo.getBoundingClientRect().top) - r.top;
     fixo.style.setProperty("--texto-h", Math.round(h - baseTexto) + "px");
-    const livre = Math.max(h * 0.2, baseTexto - topo - 6), centro = topo + livre / 2;
-    cam.aspect = w / livre;
-    cam.setViewOffset(w, livre, 0, -(centro - livre / 2), w, h);
+    // mais alto que largo, a câmera fecha dos lados e corta a arcada: o quadro não passa de ~1,05 vez a largura
+    // (o que sobra fica em cima, entre o cabeçalho e o rosto)
+    const livreMax = Math.max(h * 0.3, baseTexto - topo - 6), livre = Math.min(livreMax, w * 1.05);
+    quadroAlvo.livre = livre; quadroAlvo.topo = topo + (livreMax - livre) * 0.6; quadroAlvo.w = w; quadroAlvo.h = h;
+    if (!quadroAtual.livre || quadroAtual.w !== w || quadroAtual.h !== h) Object.assign(quadroAtual, quadroAlvo);
+    aplicaQuadro();
   } else {
+    quadroAtual.livre = 0;
     cam.clearViewOffset();
     cam.aspect = w / h;
   }
@@ -1047,6 +1161,7 @@ function ajusta() {
 new ResizeObserver(ajusta).observe(corpo);
 // o texto do palco troca de bloco (e de altura) com a rolagem e com o idioma: o espaço livre do rosto acompanha
 if (textoPalco) new ResizeObserver(() => { if (emFundo()) ajusta(); }).observe(textoPalco);
+if (textoPalco) new MutationObserver(() => { if (emFundo()) ajusta(); }).observe(textoPalco, { subtree: true, attributes: true, attributeFilter: ["class"] });
 ajusta();
 
 /* ---------- laço ---------- */
@@ -1135,6 +1250,7 @@ function aquecimento() {
   if (guardaFlags) flags = guardaFlags;
   Object.assign(atual, alvo);
   aquece = Infinity;
+  margemPendente = true;   // a margem da gengiva é medida no próximo quadro, com os dentes já no lugar da página
   avisa(1);
   document.dispatchEvent(new Event("rosto-pronto"));
 }
@@ -1150,12 +1266,17 @@ function quadro(t) {
   // os quadros do aquecimento e os da tela de carregamento são lentos de propósito: não contam na medição do ritmo
   if (visivel && ritmo.ult && desenhou && aquece === Infinity && !segura && document.visibilityState === "visible") {
     const gasto = t - ritmo.ult;
-    if (gasto < 500) { ritmo.soma += gasto; ritmo.n++; }
+    if (gasto < 500) { ritmo.soma += gasto; ritmo.q = (ritmo.q || 0) + gasto * gasto; ritmo.n++; }
     if (ritmo.n >= 30 && CEL) {
       // celular: a meta é 60 quadros por segundo. Lento (abaixo de ~50), primeiro tira pixels, aos poucos, até o piso;
       // só se ainda assim ficar muito lento (abaixo de 25) trava em 30 constantes. Sobrando tempo, os pixels voltam
-      const media = ritmo.soma / ritmo.n;
-      if (media > 20 && escala > ESCALA_MIN + 0.01) { escala = Math.max(ESCALA_MIN, escala * 0.9); ajusta(); ritmo.folga = 0; }
+      const media = ritmo.soma / ritmo.n, desvio = Math.sqrt(Math.max(0, ritmo.q / ritmo.n - media * media));
+      ritmo.q = 0;
+      // iPhone em economia de bateria: o próprio sistema entrega 30 quadros certinhos (33 ms, quase sem variação).
+      // Isso não é o 3D pesado; tirar pixels só borraria o rosto sem ganhar nada
+      const tetoDoSistema = media > 30 && media < 37 && desvio < 3;
+      if (tetoDoSistema) { ritmo.soma = 0; ritmo.n = 0; }
+      else if (media > 20 && escala > ESCALA_MIN + 0.01) { escala = Math.max(ESCALA_MIN, escala * 0.9); ajusta(); ritmo.folga = 0; }
       else if (media > 40 && !ritmo.limite) ritmo.limite = 30;
       else if (media < 15 && escala < 1 && ++ritmo.folga >= 4) { escala = Math.min(1, escala / 0.9); ajusta(); ritmo.folga = 0; }
       ritmo.soma = 0; ritmo.n = 0;
@@ -1200,9 +1321,22 @@ function quadro(t) {
     n.matrixWorldNeedsUpdate = true;
   }
   // a gengiva acompanha os dentes: nos tortos usa a forma moldada neles (senão a papila fica por cima do dente)
-  for (const a2 of ["Sup", "Inf"]) for (const m of [malhas["Gengiva_" + a2], rxDente["Gengiva_" + a2]]) if (m && m.morphTargetInfluences) m.morphTargetInfluences[0] = 1 - a;
+  for (const a2 of ["Sup", "Inf"]) for (const m of [malhas["Gengiva_" + a2], rxDente["Gengiva_" + a2]]) if (m && m.morphTargetInfluences) {
+    m.morphTargetInfluences[0] = 1 - a;
+    // v25: gengivite modelada no Blender (shape key "Inflamada"): margem e papilas incham e descem sobre o dente
+    if (m.morphTargetInfluences.length > 1) m.morphTargetInfluences[1] = atual.inflama;
+  }
   matDente.color.copy(DENTE_BRANCO).lerp(DENTE_AMARELO, atual.amarelo);
   matDente.roughness = 0.22 + 0.2 * Math.max(0, atual.amarelo);
+  // gengiva (janela da boca): esmalte mais branco e sombra mais aberta, como luz de estúdio de frente
+  // (pouco: branco demais e sem sombra o dente vira recorte de papel e só sobra o contorno)
+  matDente.color.lerp(DENTE_ESTUDIO, 0.3 * atual.janela);
+  matDente.emissive.copy(DENTE_ESTUDIO).multiplyScalar(0.03 * atual.janela);
+  // v25 (gengiva, rosto translúcido): esmalte marfim, um pouco mais quente e com reflexo mais contido
+  // (atrás da pele translúcida os dentes ficavam cinza-lilás, cara de peça de plástico)
+  matDente.color.lerp(DENTE_MARFIM, 0.45 * atual.vest);
+  matDente.emissive.lerp(DENTE_MARFIM_E, atual.vest);
+  matDente.clearcoat = 0.4 - 0.15 * atual.vest;
   // com lentes, a cor escolhida vale para o sorriso inteiro (os dentes sem lente acompanham, como no planejamento)
   // (na prova não: a resina está por cima dos dentes de hoje)
   if (atual.facetas > 0.01) matDente.color.lerp(corLente, 0.7 * atual.facetas * (1 - atual.prova));
@@ -1371,7 +1505,8 @@ function quadro(t) {
   }
   // pele quase transparente: só troca o modo de transparência quando precisa (trocar recompila o material)
   {
-    const op = 1 - 0.86 * atual.vepele, tr = op < 0.995;
+    // v25: na gengiva o rosto fica ainda mais apagado (secundário): o véu cinza da pele não cobre tanto os dentes
+    const op = 1 - 0.86 * atual.vepele - 0.05 * atual.vest, tr = op < 0.995;
     for (const m of matsPele) {
       if (m.transparent !== tr) { m.transparent = tr; m.depthWrite = !tr; m.needsUpdate = true; }
       m.opacity = op;
@@ -1381,6 +1516,23 @@ function quadro(t) {
       m.opacity = 1 - atual.vepele;
     }
     for (const m of matFundo) m.color.copy(FUNDO_ESCURO).lerp(FUNDO_MUCOSA, atual.vepele);
+    // gengiva (vestíbulo): onde a gengiva some, o fundo da boca aparecia como um arco vermelho acima dos incisivos
+    if (fundo) fundo.visible = alvo.vest < 0.5;
+    // janela da boca: centro e tamanho no espaço do mundo (a cabeça gira e respira)
+    JAN.uJanK.value = atual.janela;
+    VEST.value = atual.vest;
+    // v26: luz de estúdio mais aberta (ambiente) na gengiva: os incisivos de frente ficavam cinza na sombra da luz de cima
+    cena.environmentIntensity = 0.32 + 0.18 * atual.vest;
+    // v27: o corredor bucal (sombra da bochecha nos dentes de trás) vale também na gengiva com o rosto translúcido
+    JAN.uCorK.value = Math.max(atual.janela, 0.75 * atual.vest);
+    if (atual.janela > 0.001 || atual.vest > 0.001) {
+      const esc = modelo.matrixWorld.getMaxScaleOnAxis();
+      JAN.uJanC.value.set(BOCA.x, BOCA.y - 0.002, BOCA.z).applyMatrix4(modelo.matrixWorld);
+      // até os pré-molares: mais para o lado a gengiva de cada dente de trás aparecia como uma coluna
+      // altura: só a gengiva presa aparece (uns 4 mm acima da margem, como numa foto de sorriso); com 21 mm a
+      // gengiva virava uma faixa alta e esticada
+      JAN.uJanR.value.set(0.028 * esc, 0.0165 * esc);
+    }
     // com a pele transparente, o osso veste a cor da gengiva e cobre as raízes, como numa boca de verdade.
     // Um plano corta o osso na borda da gengiva: senão ele cobriria a coroa dos dentes
     for (const a of ["Sup", "Inf"]) {
@@ -1394,7 +1546,9 @@ function quadro(t) {
         mo.userData.u.uBorda.value = a === "Sup" ? caixaGengiva.min.y : caixaGengiva.max.y;
         mo.userData.u.uDir.value = a === "Sup" ? 1 : -1;
         if (a === "Sup") CORTE_OSSO.Sup.set(CIMA, -caixaGengiva.min.y); else CORTE_OSSO.Inf.set(BAIXO, caixaGengiva.max.y);
-        o.material = mo;
+        const ui = mg.userData.incha; ui.uVBorda.value = mo.userData.u.uBorda.value; ui.uVDir.value = mo.userData.u.uDir.value;
+        // gengiva (vestíbulo): a própria gengiva vai até a mucosa e some; o osso por cima dela fazia um degrau (rolo de dentadura)
+        o.material = alvo.janela > 0.5 || alvo.vest > 0.5 ? matSome : mo;
         if (!o.userData.geoOriginal) { o.userData.geoOriginal = o.geometry; OSSO_LISO[a] = ossoLiso(o.geometry); }
         o.geometry = OSSO_LISO[a];
       } else { o.material = matSome; if (o.userData.geoOriginal) o.geometry = o.userData.geoOriginal; }
@@ -1402,23 +1556,35 @@ function quadro(t) {
     // o osso some aos poucos longe da borda: a raiz dos dentes acaba antes, ainda dentro da parte opaca
     const veRaiz = atual.vepele > 0.01 && OSSO_GENGIVA.Sup && OSSO_GENGIVA.Inf;
     if (veRaiz) {
-      RAIZ_CORTE[0].set(BAIXO, OSSO_GENGIVA.Sup.userData.u.uBorda.value + 0.0105);
-      RAIZ_CORTE[1].set(CIMA, -(OSSO_GENGIVA.Inf.userData.u.uBorda.value - 0.0105));
+      const fimRaiz = alvo.vest > 0.5 ? 0.0095 : 0.0105;   // vestíbulo: a raiz acaba antes da gengiva começar a sumir
+      RAIZ_CORTE[0].set(BAIXO, OSSO_GENGIVA.Sup.userData.u.uBorda.value + fimRaiz);
+      RAIZ_CORTE[1].set(CIMA, -(OSSO_GENGIVA.Inf.userData.u.uBorda.value - fimRaiz));
     }
     const querCorte = veRaiz ? RAIZ_CORTE : null;
     if (matDente.clippingPlanes !== querCorte) { matDente.clippingPlanes = querCorte; matDente.needsUpdate = true; }
   }
   // gengiva de cada arcada: base de acrílico da prótese (rosa brilhante), prova em cera (rosa fosco) ou inflamada (vermelha e inchada)
-  if (alvo.inflama > 0.001 || atual.inflama > 0.001) for (const a of ["Sup", "Inf"]) if (!margemPronta[a]) calculaMargem(a);
+  // margem da gengiva (inflamação): medida com os dentes já no lugar (no fim do aquecimento, ainda atrás da tela de
+  // carregamento; ou na primeira vez que a gengiva inflama). Com a grade, leva poucos milissegundos
+  if ((margemPendente && aquece === Infinity) || alvo.inflama > 0.001 || atual.inflama > 0.001) {
+    modelo.updateMatrixWorld(true);
+    for (const a of ["Sup", "Inf"]) if (!margemPronta[a]) calculaMargem(a);
+    margemPendente = false;
+  }
   INCHA.value = atual.inflama;
   for (const [nome, m] of Object.entries(GENGIVA)) {
     const b = noArco(nome.endsWith("Sup") ? "Sup" : "Inf", flags.arcada) ? atual.base * atual.protese : 0;
     corBase.copy(COR_ACRILICO).lerp(COR_CERA, atual.cera);
-    m.color.copy(matGengiva.color).lerp(COR_SAUDAVEL, atual.vepele).lerp(corBase, b).lerp(COR_INFLAMADA, atual.inflama);   // de perto e sem lábio, gengiva sadia é rosa-coral
+    m.color.copy(matGengiva.color).lerp(COR_SAUDAVEL, atual.vepele).lerp(COR_CORAL, 0.7 * Math.max(atual.janela, atual.vest)).lerp(corBase, b).lerp(COR_INFLAMADA, atual.inflama * 0.35);   // o resto do vermelho fica na borda (shader de incha)   // de perto e sem lábio, gengiva sadia é rosa-coral
     // a de baixo olha um pouco para cima e recebe a luz principal de frente: sem isto fica rosa-esbranquiçada
-    if (nome.endsWith("Inf")) { m.color.r *= 0.86; m.color.g *= 0.78; m.color.b *= 0.80; }
+    // (inflamada: a de baixo também precisa do vermelho escuro; o ajuste a deixava rosada perto da de cima)
+    if (nome.endsWith("Inf")) { const k = atual.inflama; m.color.r *= 0.86 - 0.08 * k; m.color.g *= 0.78 - 0.18 * k; m.color.b *= 0.80 - 0.15 * k; }
     m.roughness = 0.5 + b * (0.15 * atual.cera - 0.32 * (1 - atual.cera)) - 0.12 * atual.inflama;   // inflamada fica lisa e brilhante
     m.clearcoat = 0.25 + b * 0.65 * (1 - atual.cera) + 0.3 * atual.inflama;
+    // janela da boca (luz de frente): gengiva sadia é fosca, como nas fotos; o verniz refletia cada ondinha da malha em listras
+    const fosca = Math.max(atual.janela, atual.vest) * (1 - atual.inflama);
+    m.clearcoat *= 1 - fosca;
+    m.roughness += 0.15 * fosca;
   }
   // planejamento: pino azul parado, pisca devagar como cursor de tela; some quando o pino de verdade entra
   if (rxPlano) {
@@ -1514,6 +1680,7 @@ function quadro(t) {
   const assenta = 1 + 0.07 * Math.pow(1 - formado, 3);
   const fovAlvo = lerp(fovBase / 1.12, fovParada, sobe(c)) * (menu ? 1.22 : 1) * assenta / (window.__zoomConferir || 1); // no menu o quadro é estreito: rosto inteiro. __zoomConferir: só para conferência
   if (Math.abs(cam.fov - fovAlvo) > 1e-3) { cam.fov = fovAlvo; cam.updateProjectionMatrix(); }
+  andaQuadro(calmo ? 1 : 1 - Math.exp(-dt * 6));
 
   // cabeça segue o mouse (menos quando está perto) e respira
   // (no celular não há mouse, e o dedo rolando não deve mexer a cabeça; a respiração também sai: com a cabeça parada o 3D descansa)
@@ -1527,7 +1694,7 @@ function quadro(t) {
   const pisca = aquecendo || formado < 1 || cicloATM || atual.dor > 0.02 || atual.planoV > 0.02 || arrasto
     || ["placa", "coroa", "protese", "ponte"].some((n) => clique[n] && tempo - clique[n] < 1.5) || (cliqueATM && tempo - cliqueATM < 1.5)
     || (!CEL && (xr > 0.02 || lenteAberta > 0.02));   // grão de filme do raio-X: no computador muda a cada quadro; no celular fica parado
-  const assin = [cam.position.x, cam.position.y, cam.position.z, tmpP.x, tmpP.y, tmpP.z, cam.fov, pivo.rotation.x, pivo.rotation.y,
+  const assin = [cam.position.x, cam.position.y, cam.position.z, tmpP.x, tmpP.y, tmpP.z, cam.fov, quadroAtual.livre, quadroAtual.topo, pivo.rotation.x, pivo.rotation.y,
     FADE.value, corLente.r + corLente.g + corLente.b, brilhoLente, mudou, sobre, marcados.size, menu ? menu.regiao : "",
     flags.braquete, flags.fio, flags.falta, flags.marcar, flags.um, flags.arcada, canalDor, alvoImp, ...Object.values(atual)];
   let igual = !pisca && assin.length === assinAnt.length;
