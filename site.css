@@ -338,7 +338,11 @@ body:not(.barra-solida):has(.palco-fixo.escuro) .barra .bt.cheio { background: #
   /* 7 por linha: cada número fica com ~46 px, do tamanho do dedo (cima direita, cima esquerda, baixo direita, baixo esquerda) */
   .trat-palco .rosto3d { height: 34vh; }
   .odonto { grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-top: 10px; }
-  .odonto button { min-height: 44px; font-size: 14px; border-radius: 8px; }
+  .odonto button { min-height: 40px; font-size: 14px; border-radius: 8px; }
+  /* com a lista de dentes o texto ocupava meia tela: título numa linha só e frase menor, para sobrar mais modelo */
+  .trat-palco .hero:has(.marque) h1 { font-size: 28px; max-width: none; }
+  .trat-palco .hero:has(.marque) .marque { margin-top: 8px; }
+  .trat-palco .marque h2 { font-size: 19px; }
   body.marcando .zap-fixo { display: none; }   /* o botão da lista já leva os dentes */
   body:not(.barra-solida):has(.palco-fixo.escuro) .barra { background: rgba(18,19,20,.92); }
 }
@@ -400,6 +404,13 @@ body:not(.mexeu) .faixa input::-webkit-slider-thumb { animation: chama 1.8s ease
   .hero.compacto .sintomas-nome { display: none; }
   .hero.compacto .marcados { display: none; }   /* o botão já diz o dente */
   .hero.compacto .bt { margin-top: 10px; }
+}
+/* celular baixo (360 × 640): a lista de dentes empurrava o título para cima do modelo */
+@media (max-width: 760px) and (max-height: 700px) {
+  .odonto button, .sintomas button { min-height: 36px; }
+  .odonto { margin-top: 6px; }
+  .trat-palco .hero:has(.marque) h1, .trat-palco .hero.compacto h1 { font-size: 24px; }
+  .trat-palco .marque h2 { font-size: 17px; }
 }
 /* o botão das notas (só do esboço) cobria o botão do WhatsApp no celular: sobe para o canto de cima, menor */
 @media (max-width: 760px) {
@@ -520,8 +531,8 @@ body.barra-solida .barra { background: rgba(243,240,234,.94); -webkit-backdrop-f
 
 @media (max-width: 760px) {
   .palco-fixo.com-rosto > .maxilar-caixa { display: none; }   /* invisível com o rosto 3D, mas ocupava a altura da linha e empurrava o texto para fora da tela */
-  .palco:not(.trat-palco) .texto-palco h2 { font-size: 28px; line-height: 1.12; }
-  .palco:not(.trat-palco) .texto-palco .bloco p { font-size: 17px; }
+  .palco:not(.trat-palco) .texto-palco h2 { font-size: 26px; line-height: 1.12; }
+  .palco:not(.trat-palco) .texto-palco .bloco p { font-size: 16px; line-height: 1.45; }
 }
 
 /* ---------- página inicial: convite aos tratamentos e equipe ---------- */
@@ -610,7 +621,8 @@ html.abrindo::before { content: ""; position: fixed; inset: 0; z-index: 99; back
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; padding: 24px 20px calc(24px + env(safe-area-inset-bottom));
   text-align: center; touch-action: manipulation; user-select: none; -webkit-user-select: none; cursor: pointer;
   animation: tc-entra .35s ease both; transition: opacity .45s ease, transform .45s cubic-bezier(.5,0,.75,0); }
-.tela-carga.sai { opacity: 0; transform: scale(1.03); pointer-events: none; }
+/* sumindo, ainda segura os toques: quem estava tocando no jogo não pode abrir um link da página por baixo */
+.tela-carga.sai { opacity: 0; transform: scale(1.03); }
 @keyframes tc-entra { from { opacity: 0; } }
 .tc-marca { position: absolute; top: 18px; left: 0; right: 0; margin: 0; font: 400 19px/1 var(--serif); letter-spacing: .01em; }
 .tc-jogo { width: min(680px, 100%); height: clamp(190px, 34vh, 280px); display: block; }
