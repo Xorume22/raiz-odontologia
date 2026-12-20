@@ -1238,7 +1238,6 @@ function sobePedaco() {
   if (!filaSobe.length) { grupoSobe.clear(); cena.remove(grupoSobe); aquece = 0; }
 }
 function aquecimento() {
-  if (aquece === 0) guardaFlags = flags;
   if (aquece < AQUECE.length && !pulaAquece) {
     const v = AQUECE[aquece];
     for (const c of Object.keys(atual)) atual[c] = v;
@@ -1247,7 +1246,10 @@ function aquecimento() {
     return;
   }
   // terminou: volta ao estado da página, sem passar pelo caminho suave
-  if (guardaFlags) flags = guardaFlags;
+  // (antes guardava as marcas da página no 1º quadro; mas o quadro 0 roda de novo depois de compilar e guardava as do
+  //  aquecimento, com "falta" ligado: o dente do implante sumia em qualquer página. Agora relê o estado da página)
+  flags = { braquete: false, fio: false, falta: false, marcar: false, um: false, arcada: null };
+  if (menu) aplicaMenu(); else aplicaEstado();
   Object.assign(atual, alvo);
   aquece = Infinity;
   margemPendente = true;   // a margem da gengiva é medida no próximo quadro, com os dentes já no lugar da página
