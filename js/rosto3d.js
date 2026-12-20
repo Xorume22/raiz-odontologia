@@ -160,7 +160,9 @@ pele.traverse((m) => {
         " material.roughness = mix(material.roughness, 0.62, vMuc);")
         // janela da boca: dentro da elipse a pele some; fora ela fica inteira (a mucosa de dentro da bochecha não aparece)
         // e a pele clareia (de perto, com a luz da boca, ela ficava cinza): marfim claro como a gengiva some
-        .replace("#include <dithering_fragment>", "gl_FragColor.a = mix(gl_FragColor.a, janela() * (1.0 - vMuc), uJanK);\n" +
+        // (PDF de 20/12) com a pele translúcida, olhos e orelhas apareciam por dentro na transição: só a boca fica transparente
+        .replace("#include <dithering_fragment>", "gl_FragColor.a = mix(1.0, gl_FragColor.a, veBoca());\n" +
+          "gl_FragColor.a = mix(gl_FragColor.a, janela() * (1.0 - vMuc), uJanK);\n" +
           " gl_FragColor.rgb = mix(gl_FragColor.rgb, uJanCor, 0.55 * uJanK);\n#include <dithering_fragment>");
       comJanela(sh);
     };
@@ -227,9 +229,13 @@ const INCHA = { value: 0 };
 /* janela da boca (página da gengiva): como nas ilustrações de clínica, a pele fica inteira e só some numa elipse em volta
    da boca; a gengiva e o osso clareiam até a cor da pele na beirada da elipse, então a gengiva se funde no rosto
    (antes a pele inteira ficava translúcida e aparecia a borda dura da gengiva, cara de dentadura) */
-const JAN = { uJanC: { value: new THREE.Vector3() }, uJanR: { value: new THREE.Vector2(0.03, 0.02) }, uJanK: { value: 0 }, uCorK: { value: 0 }, uJanCor: { value: lin(0.90, 0.88, 0.84) } };
+const JAN = { uJanC: { value: new THREE.Vector3() }, uJanR: { value: new THREE.Vector2(0.03, 0.02) }, uJanK: { value: 0 }, uCorK: { value: 0 }, uJanCor: { value: lin(0.90, 0.88, 0.84) },
+  uVeR: { value: new THREE.Vector2(0.045, 0.034) } };   // pele translúcida (prótese, gengiva): só nesta elipse em volta das arcadas
 const JAN_V = "varying vec3 vJanP;\n", JAN_VP = "\n vJanP = (modelMatrix * vec4(transformed, 1.0)).xyz;";
-const JAN_F = "uniform vec3 uJanC;\nuniform vec2 uJanR;\nuniform float uJanK;\nuniform float uCorK;\nuniform vec3 uJanCor;\nvarying vec3 vJanP;\n" +
+const JAN_F = "uniform vec3 uJanC;\nuniform vec2 uJanR;\nuniform float uJanK;\nuniform float uCorK;\nuniform vec3 uJanCor;\nuniform vec2 uVeR;\nvarying vec3 vJanP;\n" +
+  // 1 dentro da elipse das arcadas, 0 fora (rosto, olhos, orelhas): fora dela a pele nunca fica transparente.
+  // Embaixo vai mais longe (raízes de baixo e queixo), em cima para antes do nariz
+  "float veBoca() { vec2 d = (vJanP.xy - uJanC.xy) / uVeR; d.y *= d.y < 0.0 ? 0.8 : 1.0; return 1.0 - smoothstep(0.75, 1.0, length(d)); }\n" +
   // embaixo a elipse é mais alta (a gengiva de baixo aparecia pouco); a pele volta mais cedo em cima
   "float janela() { vec2 d = (vJanP.xy - uJanC.xy) / uJanR; d.y *= d.y < 0.0 ? 0.92 : 1.0; return smoothstep(0.72, 1.0, length(d)); }\n" +
   // corredor bucal: nas fotos os dentes de trás ficam na sombra da bochecha (sem isto a arcada parecia uma dentadura chapada)
@@ -394,6 +400,35 @@ matDente.onBeforeCompile = (sh) => {
     .replace("#include <dithering_fragment>", " gl_FragColor.rgb += vec3(0.05, 0.055, 0.06) * smoothstep(0.95, 1.0, vCoroa);\n gl_FragColor.rgb *= corredor();\n#include <dithering_fragment>");
   comJanela(sh);
 };
+/* rebordo: quando o dente sai (ponte, implante, protocolo), a gengiva cicatrizada fecha o lugar dele.
+   Antes ficava o buraco escuro do alvéolo (o PDF de 20/12 pediu "rebordo plausível, sem buraco").
+   Uma cúpula de gengiva no colo de cada dente, achatada como o rebordo de verdade; só aparece com o dente sumido */
+const matRebordo = new THREE.MeshPhysicalMaterial({ color: matGengiva.color.clone(), roughness: 0.55, clearcoat: 0.2, clearcoatRoughness: 0.4, sheen: 0.4, sheenColor: lin(1.0, 0.45, 0.42), sheenRoughness: 0.55 });
+const matRebordoInf = matRebordo.clone();
+const rebordos = {};
+{
+  const esc = new THREE.Vector3(), M = new THREE.Matrix4(), p = new THREE.Vector3();
+  for (const [nome, m] of Object.entries(malhas)) {
+    if (!/^(Sup|Inf)_[DE]\d$/.test(nome) || !dados.corte || !dados.corte[nome] || !dados.mats.depois_neutro[nome]) continue;
+    esc.setFromMatrixScale(M.fromArray(dados.mats.depois_neutro[nome]));
+    const colo = dados.corte[nome] / esc.y, pos = m.geometry.attributes.position;   // no espaço do dente: y = do bordo (0) para a raiz
+    let x0 = Infinity, x1 = -Infinity, z0 = Infinity, z1 = -Infinity;
+    for (let k = 0; k < pos.count; k++) {
+      p.fromBufferAttribute(pos, k);
+      if (Math.abs(p.y - colo) > 0.0006) continue;
+      x0 = Math.min(x0, p.x); x1 = Math.max(x1, p.x); z0 = Math.min(z0, p.z); z1 = Math.max(z1, p.z);
+    }
+    if (!(x1 > x0)) continue;
+    const geo = new THREE.SphereGeometry(1, 20, 12);
+    // mais largo que o colo para encostar nas papilas dos vizinhos; a crista fica 0,6 mm para o lado da coroa
+    geo.scale((x1 - x0) * 0.62, 0.0032, (z1 - z0) * 0.6);
+    geo.translate((x0 + x1) / 2, colo + 0.0026, (z0 + z1) / 2);
+    const r = new THREE.Mesh(geo, nome.startsWith("Inf") ? matRebordoInf : matRebordo);   // cada arcada com a cor da própria gengiva
+    r.name = "Rebordo_" + nome; r.visible = false;
+    (dentes[nome] || m).add(r);
+    rebordos[nome] = r;
+  }
+}
 const acessorios = { braquetes: [], fios: { antes: [], depois: [] } };
 const canais = {}, lentes = [], imp = {};
 modelo.traverse((o) => {
@@ -438,7 +473,7 @@ const RX = {
   pele: raiox(matcap("#020202", "#262626"), 0.55),
   dente: raiox(matcap("#4c4c4c", "#d8d8d8"), 0.72),
   gengiva: raiox(matcap("#050505", "#161616"), 0.5),
-  osso: raiox(matcap("#2c2c2c", "#1e1e1e"), 0.75),   // sem brilho na borda: osso é massa, não casca
+  osso: raiox(matcap("#3a3a3a", "#2a2a2a"), 0.85),   // sem brilho na borda: osso é massa, não casca (v28: mais claro, para a lâmina dura ter onde aparecer)
   metal: raiox(matcap("#ffffff", "#ffffff")),
   canal: raiox(matcap("#ff3b26", "#ff8d6a")),
   canalOk: raiox(matcap("#ffffff", "#ffffff")),
@@ -461,7 +496,26 @@ function apagaAtras(mat) {
   };
   mat.customProgramCacheKey = () => "apagaAtras";
 }
-for (const k of ["pele", "dente", "gengiva", "osso", "sobre", "marcado"]) apagaAtras(RX[k]);
+for (const k of ["pele", "dente", "gengiva", "sobre", "marcado"]) apagaAtras(RX[k]);
+/* osso no raio-X (PDF de 20/12): radiografia de verdade mostra o osso esponjoso como uma malha de traves claras
+   (~1 mm) com espaços escuros, não um cinza liso. Ruído 3D no espaço do mundo (metros), barato: duas oitavas */
+RX.osso.onBeforeCompile = (sh) => {
+  sh.uniforms.uFoco = FOCO; sh.uniforms.uFade = FADE;
+  sh.vertexShader = "varying float vProf;\nvarying vec3 vMundo;\n" + sh.vertexShader.replace("#include <project_vertex>",
+    "#include <project_vertex>\n vProf = -mvPosition.z; vMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+  sh.fragmentShader = `uniform float uFoco;\nuniform float uFade;\nvarying float vProf;\nvarying vec3 vMundo;
+float h3(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float rn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(h3(i), h3(i + vec3(1,0,0)), f.x), mix(h3(i + vec3(0,1,0)), h3(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(h3(i + vec3(0,0,1)), h3(i + vec3(1,0,1)), f.x), mix(h3(i + vec3(0,1,1)), h3(i + vec3(1,1,1)), f.x), f.y), f.z); }
+` + sh.fragmentShader.replace("#include <dithering_fragment>",
+    `#include <dithering_fragment>
+ vec3 q = vMundo * 900.0;
+ float tr = 0.55 * (1.0 - smoothstep(0.0, 0.22, abs(rn(q) - 0.5))) + 0.45 * rn(q * 2.6 + 7.0);
+ gl_FragColor.rgb *= 0.8 + 0.4 * tr;
+ gl_FragColor.a *= 1.0 - uFade * smoothstep(0.010, 0.040, vProf - uFoco);`);
+};
+RX.osso.customProgramCacheKey = () => "ossoTrabecular";
 apagaAtras(RX_POLPA);
 // obturação: enche o canal de branco a partir da ponta da raiz (plano de corte que anda)
 const corteCanal = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
@@ -476,6 +530,38 @@ const rxDente = {};
 for (const [nome, n] of Object.entries(malhas)) {
   if (nome.startsWith("Placa") || INTERIOR.has(nome)) continue;   // boca por dentro não aparece na radiografia
   rxDente[nome] = clonaRX(n, nome.startsWith("Gengiva") ? RX.gengiva : nome.startsWith("Osso") ? RX.osso : RX.dente, nome.startsWith("Osso") ? 4 : 5);
+}
+/* periodonto no raio-X (PDF de 20/12): em volta de cada raiz, dentro do osso, a radiografia mostra uma linha escura fina
+   (o ligamento, ~0,2 mm) e por fora dela uma linha clara (a lâmina dura, a parede do alvéolo). Duas cascas da raiz,
+   empurradas pela normal só abaixo da crista óssea (~1,5 mm além do colo). No celular só a linha escura (28 desenhos
+   a mais, só no raio-X), que é o sinal mais característico; a lâmina dura fica para o computador */
+const RX_LIGA = new THREE.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.38, depthWrite: false,
+  stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc, stencilFail: THREE.KeepStencilOp, stencilZFail: THREE.KeepStencilOp, stencilZPass: THREE.KeepStencilOp });
+RX.lamina = raiox(matcap("#000000", "#7a7a7a"), 0.3);
+apagaAtras(RX_LIGA); apagaAtras(RX.lamina);
+{
+  const esc = new THREE.Vector3(), M = new THREE.Matrix4(), p = new THREE.Vector3(), nv = new THREE.Vector3();
+  const casca = (g, colo, d) => {
+    const c = new THREE.BufferGeometry(), pos = g.attributes.position, nor = g.attributes.normal, out = new Float32Array(pos.count * 3);
+    for (let k = 0; k < pos.count; k++) {
+      p.fromBufferAttribute(pos, k); nv.fromBufferAttribute(nor, k);
+      const w = THREE.MathUtils.smoothstep(p.y, colo + 0.001, colo + 0.0025);   // 0 na coroa e na crista, 1 dentro do osso
+      p.addScaledVector(nv, d * w); out.set([p.x, p.y, p.z], k * 3);
+    }
+    c.setAttribute("position", new THREE.BufferAttribute(out, 3)); c.setAttribute("normal", nor); c.setIndex(g.index);
+    return c;
+  };
+  for (const [nome, m] of Object.entries(malhas)) {
+    if (!/^(Sup|Inf)_[DE]\d$/.test(nome) || !rxDente[nome] || !dados.corte || !dados.corte[nome] || !dados.mats.depois_neutro[nome]) continue;
+    esc.setFromMatrixScale(M.fromArray(dados.mats.depois_neutro[nome]));
+    const colo = dados.corte[nome] / esc.y;
+    const lig = new THREE.Mesh(casca(m.geometry, colo, 0.0002), RX_LIGA);
+    lig.layers.set(1); lig.renderOrder = 4.6; rxDente[nome].add(lig);
+    if (!CEL) {
+      const lam = new THREE.Mesh(casca(m.geometry, colo, 0.00036), RX.lamina);
+      lam.layers.set(1); lam.renderOrder = 4.3; rxDente[nome].add(lam);
+    }
+  }
 }
 await cedeModulo(); // devolve o navegador entre as etapas da montagem (o joguinho da tela de carregamento não congela)
 /* siso (terceiro molar): o modelo vai até o 7. Cada 8 é uma cópia do 7 do mesmo lado, 10% menor, um dente para trás
@@ -492,7 +578,28 @@ for (const [s, n7] of Object.entries(SISOS)) {
   const M6 = new THREE.Matrix4().fromArray(dados.mats.depois_neutro[n6]);
   const p7 = new THREE.Vector3().setFromMatrixPosition(M7), p6 = new THREE.Vector3().setFromMatrixPosition(M6);
   const local = p7.clone().add(p7.clone().sub(p6).multiplyScalar(0.92)).applyMatrix4(M7.clone().invert());   // um dente para trás, no sistema do 7
-  const c = new THREE.Mesh(m.geometry, matSiso);
+  // v28 (PDF de 20/12): o siso não é um 7 menor. As raízes costumam vir fundidas num cone só, mais curtas e
+  // mais curtas. A cópia junta as raízes do 7 em volta do eixo e encurta 18%
+  const g8 = m.geometry.clone();
+  {
+    const esc = new THREE.Vector3().setFromMatrixScale(M7), colo = (dados.corte && dados.corte[n7] ? dados.corte[n7] : 0.007) / esc.y;
+    const pos = g8.attributes.position, v = new THREE.Vector3(), cen = new THREE.Vector3(); let nc = 0;
+    for (let k = 0; k < pos.count; k++) { v.fromBufferAttribute(pos, k); if (v.y > colo + 0.002) { cen.add(v); nc++; } }
+    if (nc) cen.multiplyScalar(1 / nc);
+    let ponta = colo; for (let k = 0; k < pos.count; k++) ponta = Math.max(ponta, pos.getY(k));
+    for (let k = 0; k < pos.count; k++) {
+      v.fromBufferAttribute(pos, k);
+      const u = THREE.MathUtils.smoothstep(v.y, colo + 0.0015, colo + 0.009);   // 0 no colo, 1 da metade da raiz em diante
+      if (u <= 0) continue;
+      const u2 = THREE.MathUtils.smoothstep(v.y, colo + 0.3 * (ponta - colo), ponta - 0.0015);   // perto da ponta as raízes viram uma só
+      v.x = cen.x + (v.x - cen.x) * (1 - 0.55 * u - 0.26 * u2); v.z = cen.z + (v.z - cen.z) * (1 - 0.45 * u - 0.34 * u2);
+      if (v.y > ponta - 0.0015) v.y -= (v.y - (ponta - 0.0015)) * 0.6 * u2;   // ponta arredondada, não agulha
+      v.y = colo + (v.y - colo) * 0.82;
+      pos.setXYZ(k, v.x, v.y, v.z);
+    }
+    g8.computeVertexNormals(); g8.computeBoundingBox();
+  }
+  const c = new THREE.Mesh(g8, matSiso);
   c.scale.setScalar(0.9); c.position.copy(local);
   const tras = local.clone().setY(0).normalize();
   if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
@@ -1051,8 +1158,10 @@ function calculaMargem(a) {
   u.uCoroa.value.set(0, sup ? -1 : 1, 0).transformDirection(new THREE.Matrix4().copy(g.matrixWorld).invert());
 }
 function avisaDentes() { document.dispatchEvent(new CustomEvent("dentes", { detail: [...marcados] })); }
+// só dá para marcar dentes onde a página pede; na ATM nunca (o PDF de 20/12 pediu)
+const podeMarcar = () => flags.marcar && !menu && alvo.atm < 0.5 && atual.atm < 0.5;
 function trocaDente(n) {
-  if (!n) return;
+  if (!n || !podeMarcar()) return;
   if (flags.um) {   // canal: um dente só; tocar no mesmo desmarca
     const tinha = marcados.has(n); marcados.clear(); if (!tinha) marcados.add(n);
     poeCanal(marcados.size ? n : CANAL_DOR);
@@ -1063,7 +1172,7 @@ function trocaDente(n) {
   avisaDentes();
 }
 corpo.addEventListener("pointermove", (ev) => {
-  if (!flags.marcar || menu) return;
+  if (!podeMarcar()) return;
   const n = denteEm(ev);
   if (n !== sobre) { sobre = n; corpo.style.cursor = n ? "pointer" : ""; document.dispatchEvent(new CustomEvent("dente-sobre", { detail: n })); }
 });
@@ -1073,7 +1182,7 @@ corpo.addEventListener("pointerleave", () => { if (sobre) { sobre = null; docume
 const giroMarcar = { az: 0, el: 0 };
 let arrasto = null, arrastou = false;
 corpo.addEventListener("pointerdown", (ev) => {
-  if (!flags.marcar || menu) return;
+  if (!podeMarcar()) return;
   arrasto = { x: ev.clientX, y: ev.clientY, az: giroMarcar.az, el: giroMarcar.el, id: ev.pointerId, toque: ev.pointerType !== "mouse" };
   arrastou = false;
 });
@@ -1089,7 +1198,7 @@ const soltaArrasto = () => { arrasto = null; corpo.classList.remove("girando"); 
 addEventListener("pointerup", soltaArrasto); addEventListener("pointercancel", soltaArrasto);
 corpo.addEventListener("click", (ev) => {
   if (arrastou) { arrastou = false; return; }   // o fim de um giro não marca dente
-  if (flags.marcar && !menu) trocaDente(denteEm(ev));
+  if (podeMarcar()) trocaDente(denteEm(ev));
 });
 // a lista de botões (odontograma) da página também marca e acende
 document.addEventListener("marca-dente", (ev) => trocaDente(ev.detail));
@@ -1510,9 +1619,13 @@ function quadro(t) {
     // v25: na gengiva o rosto fica ainda mais apagado (secundário): o véu cinza da pele não cobre tanto os dentes
     const op = 1 - 0.86 * atual.vepele - 0.05 * atual.vest, tr = op < 0.995;
     for (const m of matsPele) {
-      if (m.transparent !== tr) { m.transparent = tr; m.depthWrite = !tr; m.needsUpdate = true; }
+      // a pele continua gravando profundidade: sem isso o lado de dentro da cabeça (órbitas, orelha) era desenhado por cima
+      if (m.transparent !== tr) { m.transparent = tr; m.depthWrite = true; m.needsUpdate = true; }
       m.opacity = op;
     }
+    // ...e é desenhada por último entre os transparentes: gengiva, base de cera e osso (também transparentes) entram antes
+    // e aparecem através da janela da boca; se a pele viesse antes, a profundidade dela os escondia
+    for (const p of malhasPele) p.renderOrder = tr ? 6 : 0;
     for (const m of matsBoca) {
       if (m.transparent !== tr) { m.transparent = tr; m.depthWrite = !tr; m.needsUpdate = true; }
       m.opacity = 1 - atual.vepele;
@@ -1527,9 +1640,10 @@ function quadro(t) {
     cena.environmentIntensity = 0.32 + 0.18 * atual.vest;
     // v27: o corredor bucal (sombra da bochecha nos dentes de trás) vale também na gengiva com o rosto translúcido
     JAN.uCorK.value = Math.max(atual.janela, 0.75 * atual.vest);
-    if (atual.janela > 0.001 || atual.vest > 0.001) {
+    if (atual.janela > 0.001 || atual.vest > 0.001 || atual.vepele > 0.001) {
       const esc = modelo.matrixWorld.getMaxScaleOnAxis();
       JAN.uJanC.value.set(BOCA.x, BOCA.y - 0.002, BOCA.z).applyMatrix4(modelo.matrixWorld);
+      JAN.uVeR.value.set(0.045 * esc, 0.034 * esc);
       // até os pré-molares: mais para o lado a gengiva de cada dente de trás aparecia como uma coluna
       // altura: só a gengiva presa aparece (uns 4 mm acima da margem, como numa foto de sorriso); com 21 mm a
       // gengiva virava uma faixa alta e esticada
@@ -1690,6 +1804,14 @@ function quadro(t) {
   rx += (my * 0.05 * amp - rx) * k; ry += (mx * 0.11 * amp - ry) * k;
   pivo.rotation.set(rx + (calmo || CEL ? 0 : Math.sin(tempo * 0.6) * 0.008), ry, 0);
 
+  // rebordo no lugar de cada dente que sumiu (fora do raio-X e fora da página das crianças, onde o germe ocupa o lugar)
+  {
+    const pode = atual.raiox < 0.5 && atual.crianca < 0.5;
+    for (const [nome, r] of Object.entries(rebordos)) r.visible = pode && malhas[nome].material === matSome;
+    const gs = GENGIVA["Gengiva_Sup"], gi = GENGIVA["Gengiva_Inf"];
+    if (gs) matRebordo.color.copy(gs.color);
+    if (gi) matRebordoInf.color.copy(gi.color);
+  }
   // desenha só se algo mudou desde o último quadro (câmera, números suaves, marcação, tamanho) ou se há efeito que pisca;
   // parado, o celular não redesenha a mesma imagem 60 vezes por segundo (era o que esquentava e travava a rolagem)
   const xr = atual.raiox, lenteAberta = atual.lente;
