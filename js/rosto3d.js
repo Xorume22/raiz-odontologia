@@ -50,17 +50,11 @@ cena.environment = pm.fromScene(new RoomEnvironment(), 0.04).texture;
 cena.environmentIntensity = 0.32;
 const cam = new THREE.PerspectiveCamera(16, 1080 / 1350, 0.01, 10);
 fixo.classList.add("carregando");
-const linha = document.createElement("div");
-linha.className = "r-carga"; linha.setAttribute("aria-hidden", "true");
-linha.innerHTML = '<span class="r-carga-n">0</span><span class="r-carga-b"></span>';
-corpo.append(linha);
-const numCarga = linha.firstChild;
 const comTela = !!document.querySelector(".tela-carga");
 const avisa = (p) => document.dispatchEvent(new CustomEvent("carga", { detail: p }));
 let segura = comTela;
 let pulaAquece = false;
 if (comTela) {
-linha.style.display = "none";
 document.addEventListener("carga-fechou", () => { segura = false; pulaAquece = true; }, { once: true });
 }
 const cedeModulo = () => (comTela ? new Promise((r) => setTimeout(r, 0)) : Promise.resolve());
@@ -68,12 +62,12 @@ try { if (MeshoptDecoder.useWorkers) MeshoptDecoder.useWorkers(Math.max(1, Math.
 const texPele = (arq, cor) => new THREE.TextureLoader().loadAsync(arq).then((t) => {
 t.wrapS = THREE.RepeatWrapping; t.colorSpace = cor ? THREE.SRGBColorSpace : THREE.NoColorSpace; t.anisotropy = CEL ? 2 : 4; return t;
 }).catch(() => null);
-const V_PELE = "20261224k";
+const V_PELE = "20261225b";
 const AO_PELE = fetch("modelo/pele-ao" + VERSAO + ".bin?v=" + V_PELE).then((r) => (r.ok ? r.arrayBuffer() : null)).catch(() => null);
 const [dados, gltf, PELE_COR, PELE_DADOS] = await Promise.all([
 fetch("modelo/rosto.json?v=" + V_PELE).then((r) => r.json()),
 new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).loadAsync("modelo/rosto" + VERSAO + ".glb?v=" + V_PELE,
-(ev) => { if (ev.total) { const p = Math.max(0.03, ev.loaded / ev.total); linha.style.setProperty("--p", p.toFixed(3)); numCarga.textContent = Math.round(p * 100); avisa(0.1 + p * 0.7); } }),
+(ev) => { if (ev.total) { const p = Math.max(0.03, ev.loaded / ev.total); avisa(0.1 + p * 0.7); } }),
 texPele("img/pele-cor-1k.webp?v=" + V_PELE, true),
 texPele("img/pele-dados.webp?v=" + V_PELE, false),
 ]);
@@ -84,7 +78,7 @@ const troca = (u, t) => { if (!t) return; const velha = u.value; u.value = t; mu
 const webp2k = () => { if (!CEL && !FRACO) return texPele("img/pele-cor.webp?v=" + V_PELE, true).then((t) => troca(U_PELE_COR, t)); };
 document.addEventListener("rosto-pronto", () => (window.requestIdleCallback || setTimeout)(() => { webp2k(); }, { timeout: 3000 }), { once: true });
 }
-linha.style.setProperty("--p", 1); numCarga.textContent = "100"; avisa(0.82);
+avisa(0.82);
 const lente = 12 / Math.tan((dados.fov_v * Math.PI) / 360);
 cam.fov = (2 * Math.atan(18 / lente) * 180) / Math.PI; cam.updateProjectionMatrix();
 const AFASTA = 2.15;
@@ -99,7 +93,6 @@ const QUENTE = new THREE.Color(0xfff1e2), FRIA = new THREE.Color(0xeef3fb), TARD
 const pivo = new THREE.Group(); pivo.position.set(0, 1.42, -0.02); cena.add(pivo);
 const modelo = gltf.scene; modelo.position.set(0, -1.42, 0.02); pivo.add(modelo);
 const no = (n) => modelo.getObjectByName(n);
-modelo.traverse((m) => { const g = m.geometry; if (g && g.attributes.color_1) { g.setAttribute("color", g.attributes.color_1); g.deleteAttribute("color_1"); } });
 await cedeModulo();
 const PELE = lin(0.70, 0.66, 0.60), ESCURO = lin(0.13, 0.035, 0.04), MUCOSA = lin(0.37, 0.112, 0.120), MUCOSA_FUNDA = lin(0.24, 0.07, 0.075);
 const pele = no("Pele");
@@ -325,7 +318,7 @@ void main() {
 const FRENTE_PELE = [], MAT_FRENTE = new THREE.MeshBasicMaterial({ colorWrite: false, transparent: true, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 2 });
 const U_FECHA = { value: 1 };
 let INTERNO = null;
-const RE_INTERNO = /^(Web_(Sup|Inf)_|Gengiva_|Lingua|Palato|Uvula|Amigdala|Arco_Posterior|Canal_|Osso_|Rebordo_|Implante_|Lente_|Placa_|Fio_|Tubo_)/;
+const RE_INTERNO = /^(Web_(Sup|Inf)_|Gengiva_|Lingua|Palato|Canal_|Osso_|Rebordo_|Implante_|Lente_|Placa_|Fio_)/;
 const MAT_PELOS = new THREE.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false, toneMapped: true });
 const PELOS = [];
 function pelos3d(m) {
@@ -622,15 +615,12 @@ return new THREE.BufferAttribute(f, 3);
 }
 g.applyMatrix4(M); g.computeBoundingBox(); g.computeBoundingSphere();
 }
-const INTERIOR = new Set(["Lingua", "Palato", "Uvula", "Amigdala_D", "Amigdala_E", "Arco_Posterior"]);
-const matsInterior = {};
+const INTERIOR = new Set(["Lingua", "Palato"]);
 function matInterior(nome) {
-const corVert = nome === "Lingua" || nome === "Palato";
 const base = nome === "Lingua" ? { roughness: 0.62, sheen: 0.4, sheenColor: 0xffd8d0, sheenRoughness: 0.5 }
 : { roughness: 0.35, clearcoat: 0.6, clearcoatRoughness: 0.25 };
-const cor = nome.startsWith("Amigdala") ? lin(0.50, 0.17, 0.18) : lin(0.48, 0.13, 0.14);
-const m = new THREE.MeshPhysicalMaterial({ color: corVert ? 0xffffff : cor, vertexColors: corVert, ...base });
-m.userData.boca = true; matsInterior[nome] = m; matsBoca.push(m);
+const m = new THREE.MeshPhysicalMaterial({ color: 0xffffff, vertexColors: true, ...base });
+m.userData.boca = true; matsBoca.push(m);
 return m;
 }const NOMES = Object.keys(dados.mats.depois_neutro);
 const dentes = {}, malhas = {}, placas = {}, ossos = [], GENGIVA = {};
@@ -721,7 +711,7 @@ rebordos[nome] = r;
 const acessorios = { braquetes: [], fios: { antes: [], depois: [] } };
 const canais = {}, lentes = [], imp = {};
 modelo.traverse((o) => {
-if (/^(Braquete|Tubo)_/.test(o.name)) {
+if (/^Braquete_/.test(o.name)) {
 const num = +((o.name.match(/_[DE](\d)/) || [0, 4])[1]);
 o.userData.base = o.position.clone(); o.userData.baseS = o.scale.clone(); o.userData.atraso = (num - 1) * 0.11 + (o.name.includes("_Inf_") ? 0.06 : 0);
 acessorios.braquetes.push(o); o.visible = false; o.traverse((m) => { if (m.isMesh) m.material = matMetal; });
@@ -1443,7 +1433,6 @@ const pA = new THREE.Vector3(), pB = new THREE.Vector3(), qA = new THREE.Quatern
 let raioLente = 0;
 const caixaFio = new THREE.Box3(), clique = { placa: 0, coroa: 0, protese: 0 };
 fixo.classList.add("vivo"); fixo.classList.remove("carregando");
-setTimeout(() => linha.remove(), 1500);
 const ritmo = { soma: 0, n: 0, ult: 0, limite: LEVE ? 30 : 0, folga: 0 };
 const PULSA = !(CEL && FRACO);
 let qGuardado = 0, qParada = -1;
@@ -1917,9 +1906,8 @@ tmpP.lerpVectors(CAM.hero.a, aPlano, sobe(c));
 cam.lookAt(tmpP);
 const umDente = !flags.marcar && !flags.arcada && alvo.atm < 0.5;
 FOCO.value = cam.position.distanceTo(tmpP); FADE.value += ((umDente ? sobe(THREE.MathUtils.clamp((c - 0.5) / 0.5, 0, 1)) : 0) - FADE.value) * k;
-if (window.__formaConferir != null) formado = window.__formaConferir;
 if (fixo.classList.contains("escuro") || fixo.classList.contains("noite")) formaUni.cor.value.setHex(0xa9c6de); else formaUni.cor.value.setHex(0xf3dcc0);
-if (formado < 1) { if (window.__formaConferir == null && !segura) formado = Math.min(1, formado + relogio.getDelta() / 2.2); FORMA.value = formado < 0.5 ? 2 * formado * formado : 1 - Math.pow(-2 * formado + 2, 2) / 2; }
+if (formado < 1) { if (!segura) formado = Math.min(1, formado + relogio.getDelta() / 2.2); FORMA.value = formado < 0.5 ? 2 * formado * formado : 1 - Math.pow(-2 * formado + 2, 2) / 2; }
 const assenta = 1 + 0.07 * Math.pow(1 - formado, 3);
 const fovAlvo = lerp(fovBase / 1.12, fovParada, sobe(c)) * assenta / (window.__zoomConferir || 1);
 if (Math.abs(cam.fov - fovAlvo) > 1e-3) { cam.fov = fovAlvo; cam.updateProjectionMatrix(); }
@@ -1994,7 +1982,6 @@ renderer.getDrawingBufferSize(formaUni.res.value).multiplyScalar(fRes);
 modelo.updateWorldMatrix(true, false);
 tmpP.copy(BOCA).applyMatrix4(modelo.matrixWorld).project(cam);
 formaUni.centro.value.set((tmpP.x + 1) / 2, (tmpP.y + 1) / 2);
-if (linha.isConnected) { linha.style.left = ((tmpP.x + 1) * 50).toFixed(2) + "%"; linha.style.top = ((1 - tmpP.y) * 50).toFixed(2) + "%"; }
 formaBorda.visible = xr < 0.5;
 renderer.render(cenaForma, camMascara);
 }

@@ -17,5 +17,5 @@ let nivel = LEVE || (toque && FRACO) ? 2 : FRACO || (toque && !TOPO) ? 1 : 0;
 try { const g = JSON.parse(localStorage.getItem("raiz-3d") || "null"); if (g && Date.now() - g.quando < 2592e6) nivel = Math.max(nivel, Math.min(2, +g.nivel || 0)); } catch (e) {}
 const m = /[?&]nivel=([012])\b/.exec(q); if (m) nivel = +m[1];
 window.__nivel3d = { GPU: GPU, LEVE: LEVE, FRACO: FRACO, NIVEL: nivel };
-const l = document.createElement("link"); l.rel = "preload"; l.as = "fetch"; l.crossOrigin = "anonymous"; l.href = "modelo/rosto" + ["", "-medio", "-leve"][nivel] + ".glb?v=20261224k"; document.head.append(l);
+const l = document.createElement("link"); l.rel = "preload"; l.as = "fetch"; l.crossOrigin = "anonymous"; l.href = "modelo/rosto" + ["", "-medio", "-leve"][nivel] + ".glb?v=20261225b"; document.head.append(l);
 })();

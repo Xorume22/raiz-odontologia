@@ -6,7 +6,6 @@ if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribu
 t.textContent = msg; t.classList.add("on");
 clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("on"), 4200);
 }
-window.toastEsboco = toast;
 const ZAP = "";
 const linkZap = (a) => "https://wa.me/" + ZAP + "?text=" + encodeURIComponent(a.dataset.zap);
 if (ZAP) document.querySelectorAll("[data-zap]").forEach((a) => { a.href = linkZap(a); a.target = "_blank"; a.rel = "noopener"; });

@@ -2,7 +2,7 @@
 if (window.__DIC) return;
 let l = new URLSearchParams(location.search).get("lang");
 try { if (!l) l = localStorage.getItem("raiz-lang"); } catch (e) {}
-if (l === "en" || l === "es") { window.__DIC = "baixando"; document.write('<script src="js/idiomas-dic.js?v=20261224k"><\/script><script src="js/idiomas.js?v=20261224k"><\/script>'); }
+if (l === "en" || l === "es") { window.__DIC = "baixando"; document.write('<script src="js/idiomas-dic.js?v=20261225b"><\/script><script src="js/idiomas.js?v=20261225b"><\/script>'); }
 })();
 if (window.__DIC !== "baixando") {
 (function () {
@@ -71,7 +71,6 @@ g.append(b);
 });
 acoes.prepend(g);
 }
-window.LANG = lang;
 window.T = T;
 window.nomeDente = nomeDente;
 document.documentElement.lang = ["pt-BR", "en", "es"][idx];
