@@ -19,27 +19,21 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="site.css?v=20261224k">
-<!-- com WebGL a ilustração parada não aparece: o rosto 3D nasce sozinho. Se em 12 s o 3D não chegar, a ilustração volta -->
+<link rel="stylesheet" href="site.css?v=20261225b">
 <script>if(window.WebGLRenderingContext){var h=document.documentElement,volta=function(){if(!document.querySelector(".vivo"))h.classList.remove("tem3d")};h.classList.add("tem3d","abrindo");setTimeout(volta,25000);setTimeout(function(){if(!document.querySelector(".tela-carga"))h.classList.remove("abrindo")},4000);addEventListener("error",function(e){if(/rosto3d|three|GLTF|module specifier|WebGL/i.test((e.filename||"")+" "+(e.message||"")))volta()})}</script>
-<!-- o modelo (1,5 MB) e o three começam a baixar já, junto com a página, sem esperar um script chamar o outro -->
-<script src="js/nivel.js?v=20261224k"></script>
-<link rel="preload" href="modelo/rosto.json?v=20261224k" as="fetch" crossorigin>
-<!-- o mapa do three precisa vir antes de qualquer script de módulo, inclusive os pré-carregados (senão o 3D não abre) -->
+<script src="js/nivel.js?v=20261225b"></script>
+<link rel="preload" href="modelo/rosto.json?v=20261225b" as="fetch" crossorigin>
 <script type="importmap">{ "imports": { "three": "./js/vendor/three/three.module.min.js" } }</script>
 <link rel="modulepreload" href="js/vendor/three/three.module.min.js">
 <link rel="modulepreload" href="js/vendor/three/three.core.min.js">
-<link rel="modulepreload" href="js/rosto3d.js?v=20261224k">
-<!-- os complementos do three também vêm adiantados: antes só eram pedidos depois que o rosto3d.js chegava (uma volta a mais na rede) -->
+<link rel="modulepreload" href="js/rosto3d.js?v=20261225b">
 <link rel="modulepreload" href="js/vendor/three/addons/loaders/GLTFLoader.js">
 <link rel="modulepreload" href="js/vendor/three/addons/libs/meshopt_decoder.module.js">
 <link rel="modulepreload" href="js/vendor/three/addons/environments/RoomEnvironment.js">
 <link rel="modulepreload" href="js/vendor/three/addons/utils/BufferGeometryUtils.js">
 </head>
 <body>
-<!-- tela de carregamento com o jogo do dentinho (fecha sozinha quando o 3D fica pronto) -->
-<script src="js/carregando.js?v=20261224k"></script>
-
+<script src="js/carregando.js?v=20261225b"></script>
 <header class="barra">
   <a class="marca" href="index.html">Raiz Odontologia<small>Implante e reabilitação · São Paulo</small></a>
   <div class="acoes">
@@ -47,18 +41,15 @@
     <a class="bt cheio" href="#" data-zap="Olá, quero agendar uma avaliação.">Agendar avaliação</a>
   </div>
 </header>
-
 <main>
-  <!-- PRIMEIRA TELA + 5 PARADAS (a tela fica presa e a rolagem troca o estado do rosto) -->
   <section class="palco" id="palco">
     <div class="palco-fixo com-rosto" id="palcoFixo">
       <figure class="rosto3d" id="rosto3d">
         <div class="rosto3d-corpo">
-          <img class="r-pele" src="img/rosto-pele.webp?v=20261224k" width="864" height="1080" alt="Rosto feminino em 3D, de olhos fechados e boca fechada" fetchpriority="low">
+          <img class="r-pele" src="img/rosto-pele.webp?v=20261225b" width="864" height="1080" alt="Rosto feminino em 3D, de olhos fechados e boca fechada" fetchpriority="low">
         </div>
         <figcaption>Ilustração</figcaption>
       </figure>
-
       <div class="texto-palco">
         <div class="bloco hero on" data-bloco="0">
           <h1>Veja o seu tratamento antes de sentar na cadeira.</h1>
@@ -68,7 +59,6 @@
             <a class="bt" href="tratamentos.html">Ver os tratamentos</a>
           </div>
         </div>
-
         <div class="bloco parada" data-bloco="1">
           <span class="num">1 de 4 · Perdi um dente</span>
           <h2>Um pino no lugar da raiz, uma coroa no lugar do dente.</h2>
@@ -76,7 +66,6 @@
           <a class="ver" href="implante.html">Ver como o implante é feito →</a>
           <button class="pular" type="button" data-pular="1">Pular para o resultado</button>
         </div>
-
         <div class="bloco parada" data-bloco="2">
           <span class="num">2 de 4 · Dentes tortos</span>
           <h2>Os dentes andam aos poucos até o lugar.</h2>
@@ -89,33 +78,28 @@
           </div>
           <a class="ver" href="aparelho.html">Ver como funciona →</a>
         </div>
-
         <div class="bloco parada" data-bloco="3">
           <span class="num">3 de 4 · Cor e formato</span>
           <h2>Lâminas finas de porcelana na frente dos dentes.</h2>
           <p>As lentes mudam a cor e o formato dos dentes da frente. Você vê a simulação antes de decidir.</p>
           <a class="ver" href="lentes.html">Ver como as lentes são feitas →</a>
         </div>
-
         <div class="bloco parada" data-bloco="4">
           <span class="num">4 de 4 · Estou com dor</span>
           <h2>Quando a dor vem de dentro do dente.</h2>
           <p>O raio-X mostra se o nervo está inflamado. O canal limpa o dente por dentro e ele continua na boca.</p>
           <a class="ver" href="canal.html">Ver como o canal é feito →</a>
         </div>
-
         <div class="bloco parada fim" data-bloco="5">
           <h2>Comece contando o que incomoda.</h2>
           <p>A primeira consulta é conversa, exame e o plano na tela. Sem broca.</p>
           <a class="bt cheio" href="#" data-zap="Olá, quero agendar uma avaliação.">Agendar avaliação</a>
         </div>
       </div>
-
       <ol class="barra-paradas" aria-hidden="true"><li><span></span></li><li><span></span></li><li><span></span></li><li><span></span></li><li><span></span></li></ol>
       <span class="rolar" id="rolar">Role para ver os tratamentos ↓</span>
     </div>
   </section>
-
   <section class="trat-grupo convite" aria-labelledby="t-convite">
     <h2 id="t-convite">O que está acontecendo com você?</h2>
     <p class="lead">Cada tratamento tem uma página com o passo a passo. Escolha pelo problema, não pelo nome técnico.</p>
@@ -128,7 +112,6 @@
     </ul>
     <a class="bt cheio" href="tratamentos.html">Ver todos os tratamentos</a>
   </section>
-
   <section class="secao papel equipe" aria-labelledby="t-equipe">
     <h2 id="t-equipe">Quem cuida de você.</h2>
     <div class="quem">
@@ -139,7 +122,6 @@
       </div>
     </div>
   </section>
-
   <section class="secao">
     <h2>Como é a primeira consulta.</h2>
     <p class="lead">São três etapas, e nenhuma usa broca.</p>
@@ -149,7 +131,6 @@
       <li><h3>O plano por escrito</h3><p>Você vê o tratamento em 3D na tela e leva para casa cada etapa e cada peça do orçamento.</p></li>
     </ol>
   </section>
-
   <section class="secao papel">
     <h2>Perguntas que muita gente tem vergonha de fazer.</h2>
     <div class="faq">
@@ -158,7 +139,6 @@
       <details><summary>Quanto custa?</summary><p>Depende das peças que o seu caso usa. Na avaliação você recebe o orçamento por escrito, peça por peça, e decide em casa.</p></details>
     </div>
   </section>
-
   <section class="secao fecho">
     <h2>Mande a primeira mensagem.</h2>
     <p class="lead">Diga o que incomoda e o melhor horário para você. A avaliação é marcada pelo WhatsApp.</p>
@@ -166,100 +146,89 @@
     <a class="bt" href="tratamentos.html">Ver outros tratamentos</a>
   </section>
 </main>
-
 <footer class="rodape">Raiz Odontologia é uma clínica fictícia. Site de demonstração, sem atendimento real.</footer>
-
 <a class="bt cheio zap-fixo" href="#" data-zap="Olá, quero agendar uma avaliação.">Agendar avaliação</a>
-
-
-<script type="module" src="js/rosto3d.js?v=20261224k"></script>
-<script src="js/idiomas.js?v=20261224k"></script>
-<script src="js/comum.js?v=20261224k"></script>
+<script type="module" src="js/rosto3d.js?v=20261225b"></script>
+<script src="js/idiomas.js?v=20261225b"></script>
+<script src="js/comum.js?v=20261225b"></script>
 <script>
 (function () {
-  const palco = document.getElementById("palco"), fixo = document.getElementById("palcoFixo");
-  const blocos = [...document.querySelectorAll(".bloco")];
-  const barras = [...document.querySelectorAll(".barra-paradas span")];
-  const rolar = document.getElementById("rolar");
-  const HERO = 0.08, N = 5, PASSO = (1 - HERO) / N;
-  let chave = "", tipo = "aparelho", pedido = 0;
-  const viva = window.rolagemViva && rolagemViva(palco, Array.from({ length: N + 1 }, (_, k) => (k ? [HERO + (k - 1) * PASSO, HERO + k * PASSO] : [0, HERO])));
-  const mes = document.getElementById("mes"); const poeMes = (t) => { if (mes.textContent !== t) mes.textContent = t; };   // só quando muda: reescrever a cada movimento do dedo repintava o texto e travava a rolagem
-  const T = { translucida: 1 };
-
-  function estadoDe(i, q) {
-    if (i === 0) return {};   // primeira tela: só o rosto (sem lente de raio-X: pesava e no iPhone não seguia o dedo)
-    // RECUA: no fim de cada parada a câmera volta um pouco para o rosto, para lembrar de quem é aquela boca
-    const RECUA = 0.92;
-    if (i === 1) {
-      if (q < 0.2) return { ...T, foco: "perdi" };
-      if (q < 0.45) return { ...T, foco: "perdi", falta: 1 };
-      if (q < 0.75) return { ...T, foco: "perdi", falta: 1, raiox: 1, implante: 1 };
-      if (q < RECUA) return { ...T, foco: "perdi", falta: 1, implante: 1, coroa: 1 };
-      return { foco: "perdi", falta: 1, implante: 1, coroa: 1, recua: 1 };   // ninguém vê que é implante
-    }
-    if (i === 2) {
-      const b = { ...T, foco: "alinhar" };
-      if (tipo === "alinhador") {
-        poeMes(window.T(q < 0.3 ? "Começo do tratamento" : q < 0.82 ? "Uma placa nova a cada poucas semanas" : "Fim do tratamento"));
-        if (q < 0.08) return { ...b, torto: 1, labios: "contido" };
-        if (q < 0.3) return { ...b, torto: 1 };
-        if (q < 0.55) return { ...b, torto: 1, placa: 1 };
-        if (q < 0.82) return { ...b, placa: 1 };
-        return q < RECUA ? b : { ...b, recua: 1 };
-      }
-      poeMes(window.T(q < 0.45 ? "Começo do tratamento" : q < 0.84 ? "Meses depois" : "Fim do tratamento: o aparelho sai"));
-      if (q < 0.08) return { ...b, torto: 1, labios: "contido" };   // os lábios se abrem aos poucos e mostram os dentes tortos
-      if (q < 0.15) return { ...b, torto: 1 };
-      if (q < 0.3) return { ...b, torto: 1, braquete: 1 };
-      if (q < 0.45) return { ...b, torto: 1, braquete: 1, fio: 1 };
-      if (q < 0.84) return { ...b, braquete: 1, fio: 1 };
-      return q < RECUA ? b : { ...b, recua: 1 };
-    }
-    if (i === 3) return q < 0.45 ? { foco: "cor", labios: "entreaberto", amarelo: 1 } : q < RECUA ? { foco: "cor", labios: "entreaberto", facetas: 1 } : { foco: "cor", facetas: 1, recua: 1 };
-    if (i === 4) return q < 0.35 ? { ...T, foco: "dor", raiox: 1 } : q < RECUA ? { ...T, foco: "dor", raiox: 1, canal: 1 } : { foco: "dor", canal: 1, recua: 1 };
-    return q < 0.25 ? { foco: "geral" } : { foco: "geral", labios: "sorriso", facetas: 1 };
-  }
-
-  fixo.classList.add("com-rosto");
-
-  document.querySelectorAll("[data-tipo]").forEach((b) => b.addEventListener("click", () => {
-    tipo = b.dataset.tipo;
-    document.querySelectorAll("[data-tipo]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-    document.body.classList.toggle("modo-alinhador", tipo === "alinhador");
-    chave = ""; tick();
-  }));
-  document.querySelectorAll("[data-pular]").forEach((b) => b.addEventListener("click", () => {
-    const i = +b.dataset.pular, total = palco.offsetHeight - innerHeight;
-    scrollTo({ top: palco.offsetTop + total * (HERO + (i - 1) * PASSO + PASSO * 0.88), behavior: "smooth" });
-  }));
-
-  function tick() {
-    const r = palco.getBoundingClientRect();
-    const total = palco.offsetHeight - innerHeight;
-    const p = Math.min(1, Math.max(0, -r.top / total));
-    let i = 0, q = 0;
-    if (p >= HERO) { i = Math.min(N, 1 + Math.floor((p - HERO) / PASSO)); q = ((p - HERO) - (i - 1) * PASSO) / PASSO; }
-    if (!viva) barras.forEach((b, k) => b.style.setProperty("--p", k + 1 < i ? 1 : k + 1 === i ? Math.min(1, q) : 0));
-    const e = estadoDe(i, q);
-    window.__rostoQ = Math.min(1, q);                   // a câmera do 3D anda junto com a rolagem dentro da parada
-    const nova = i + JSON.stringify(e);
-    if (nova !== chave) {
-      chave = nova;
-      blocos.forEach((b) => b.classList.toggle("on", +b.dataset.bloco === i));
-      poeRaioX(fixo, !!e.raiox && !e.lente);
-      fixo.classList.toggle("sorri", i === N && e.labios === "sorriso");
-      fixo.classList.toggle("perto", i >= 1);   // do implante ao final, sem a lente de raio-X do mouse
-      window.__rosto = { i, e };                       // o 3D ao vivo (js/rosto3d.js) lê daqui
-      document.dispatchEvent(new Event("rosto"));
-    }
-    fixo.classList.toggle("rolou", p > 0.02);
-    // (o rosto pequeno no canto da parte calma saiu: cobria o texto das colunas e deixava o 3D desenhando durante a leitura)
-  }
-
-  addEventListener("scroll", () => { if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; tick(); }); }, { passive: true });
-  addEventListener("resize", tick);
-  tick();
+const palco = document.getElementById("palco"), fixo = document.getElementById("palcoFixo");
+const blocos = [...document.querySelectorAll(".bloco")];
+const barras = [...document.querySelectorAll(".barra-paradas span")];
+const rolar = document.getElementById("rolar");
+const HERO = 0.08, N = 5, PASSO = (1 - HERO) / N;
+let chave = "", tipo = "aparelho", pedido = 0;
+const viva = window.rolagemViva && rolagemViva(palco, Array.from({ length: N + 1 }, (_, k) => (k ? [HERO + (k - 1) * PASSO, HERO + k * PASSO] : [0, HERO])));
+const mes = document.getElementById("mes"); const poeMes = (t) => { if (mes.textContent !== t) mes.textContent = t; };
+const T = { translucida: 1 };
+function estadoDe(i, q) {
+if (i === 0) return {};
+const RECUA = 0.92;
+if (i === 1) {
+if (q < 0.2) return { ...T, foco: "perdi" };
+if (q < 0.45) return { ...T, foco: "perdi", falta: 1 };
+if (q < 0.75) return { ...T, foco: "perdi", falta: 1, raiox: 1, implante: 1 };
+if (q < RECUA) return { ...T, foco: "perdi", falta: 1, implante: 1, coroa: 1 };
+return { foco: "perdi", falta: 1, implante: 1, coroa: 1, recua: 1 };
+}
+if (i === 2) {
+const b = { ...T, foco: "alinhar" };
+if (tipo === "alinhador") {
+poeMes(window.T(q < 0.3 ? "Começo do tratamento" : q < 0.82 ? "Uma placa nova a cada poucas semanas" : "Fim do tratamento"));
+if (q < 0.08) return { ...b, torto: 1, labios: "contido" };
+if (q < 0.3) return { ...b, torto: 1 };
+if (q < 0.55) return { ...b, torto: 1, placa: 1 };
+if (q < 0.82) return { ...b, placa: 1 };
+return q < RECUA ? b : { ...b, recua: 1 };
+}
+poeMes(window.T(q < 0.45 ? "Começo do tratamento" : q < 0.84 ? "Meses depois" : "Fim do tratamento: o aparelho sai"));
+if (q < 0.08) return { ...b, torto: 1, labios: "contido" };
+if (q < 0.15) return { ...b, torto: 1 };
+if (q < 0.3) return { ...b, torto: 1, braquete: 1 };
+if (q < 0.45) return { ...b, torto: 1, braquete: 1, fio: 1 };
+if (q < 0.84) return { ...b, braquete: 1, fio: 1 };
+return q < RECUA ? b : { ...b, recua: 1 };
+}
+if (i === 3) return q < 0.45 ? { foco: "cor", labios: "entreaberto", amarelo: 1 } : q < RECUA ? { foco: "cor", labios: "entreaberto", facetas: 1 } : { foco: "cor", facetas: 1, recua: 1 };
+if (i === 4) return q < 0.35 ? { ...T, foco: "dor", raiox: 1 } : q < RECUA ? { ...T, foco: "dor", raiox: 1, canal: 1 } : { foco: "dor", canal: 1, recua: 1 };
+return q < 0.25 ? { foco: "geral" } : { foco: "geral", labios: "sorriso", facetas: 1 };
+}
+fixo.classList.add("com-rosto");
+document.querySelectorAll("[data-tipo]").forEach((b) => b.addEventListener("click", () => {
+tipo = b.dataset.tipo;
+document.querySelectorAll("[data-tipo]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+document.body.classList.toggle("modo-alinhador", tipo === "alinhador");
+chave = ""; tick();
+}));
+document.querySelectorAll("[data-pular]").forEach((b) => b.addEventListener("click", () => {
+const i = +b.dataset.pular, total = palco.offsetHeight - innerHeight;
+scrollTo({ top: palco.offsetTop + total * (HERO + (i - 1) * PASSO + PASSO * 0.88), behavior: "smooth" });
+}));
+function tick() {
+const r = palco.getBoundingClientRect();
+const total = palco.offsetHeight - innerHeight;
+const p = Math.min(1, Math.max(0, -r.top / total));
+let i = 0, q = 0;
+if (p >= HERO) { i = Math.min(N, 1 + Math.floor((p - HERO) / PASSO)); q = ((p - HERO) - (i - 1) * PASSO) / PASSO; }
+if (!viva) barras.forEach((b, k) => b.style.setProperty("--p", k + 1 < i ? 1 : k + 1 === i ? Math.min(1, q) : 0));
+const e = estadoDe(i, q);
+window.__rostoQ = Math.min(1, q);
+const nova = i + JSON.stringify(e);
+if (nova !== chave) {
+chave = nova;
+blocos.forEach((b) => b.classList.toggle("on", +b.dataset.bloco === i));
+poeRaioX(fixo, !!e.raiox && !e.lente);
+fixo.classList.toggle("sorri", i === N && e.labios === "sorriso");
+fixo.classList.toggle("perto", i >= 1);
+window.__rosto = { i, e };
+document.dispatchEvent(new Event("rosto"));
+}
+fixo.classList.toggle("rolou", p > 0.02);
+}
+addEventListener("scroll", () => { if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; tick(); }); }, { passive: true });
+addEventListener("resize", tick);
+tick();
 })();
 </script>
 </body>

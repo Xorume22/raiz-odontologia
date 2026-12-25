@@ -19,27 +19,21 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="site.css?v=20261224k">
-<!-- com WebGL a ilustração parada não aparece: o rosto 3D nasce sozinho. Se em 12 s o 3D não chegar, a ilustração volta -->
+<link rel="stylesheet" href="site.css?v=20261225b">
 <script>if(window.WebGLRenderingContext){var h=document.documentElement,volta=function(){if(!document.querySelector(".vivo"))h.classList.remove("tem3d")};h.classList.add("tem3d","abrindo");setTimeout(volta,25000);setTimeout(function(){if(!document.querySelector(".tela-carga"))h.classList.remove("abrindo")},4000);addEventListener("error",function(e){if(/rosto3d|three|GLTF|module specifier|WebGL/i.test((e.filename||"")+" "+(e.message||"")))volta()})}</script>
-<!-- o modelo (1,5 MB) e o three começam a baixar já, junto com a página, sem esperar um script chamar o outro -->
-<script src="js/nivel.js?v=20261224k"></script>
-<link rel="preload" href="modelo/rosto.json?v=20261224k" as="fetch" crossorigin>
-<!-- o mapa do three precisa vir antes de qualquer script de módulo, inclusive os pré-carregados (senão o 3D não abre) -->
+<script src="js/nivel.js?v=20261225b"></script>
+<link rel="preload" href="modelo/rosto.json?v=20261225b" as="fetch" crossorigin>
 <script type="importmap">{ "imports": { "three": "./js/vendor/three/three.module.min.js" } }</script>
 <link rel="modulepreload" href="js/vendor/three/three.module.min.js">
 <link rel="modulepreload" href="js/vendor/three/three.core.min.js">
-<link rel="modulepreload" href="js/rosto3d.js?v=20261224k">
-<!-- os complementos do three também vêm adiantados: antes só eram pedidos depois que o rosto3d.js chegava (uma volta a mais na rede) -->
+<link rel="modulepreload" href="js/rosto3d.js?v=20261225b">
 <link rel="modulepreload" href="js/vendor/three/addons/loaders/GLTFLoader.js">
 <link rel="modulepreload" href="js/vendor/three/addons/libs/meshopt_decoder.module.js">
 <link rel="modulepreload" href="js/vendor/three/addons/environments/RoomEnvironment.js">
 <link rel="modulepreload" href="js/vendor/three/addons/utils/BufferGeometryUtils.js">
 </head>
 <body>
-<!-- tela de carregamento com o jogo do dentinho (fecha sozinha quando o 3D fica pronto) -->
-<script src="js/carregando.js?v=20261224k"></script>
-
+<script src="js/carregando.js?v=20261225b"></script>
 <header class="barra">
   <a class="marca" href="index.html">Raiz Odontologia<small>Implante e reabilitação · São Paulo</small></a>
   <div class="acoes">
@@ -47,19 +41,16 @@
     <a class="bt cheio" href="#" data-zap="Olá, quero agendar uma avaliação de implante.">Agendar avaliação</a>
   </div>
 </header>
-
 <main>
-  <!-- O MESMO ROSTO 3D DA PÁGINA INICIAL: primeiro a arcada inteira para marcar os dentes; depois os 4 passos presos à rolagem -->
   <section class="palco trat-palco" id="palco">
     <div class="palco-fixo com-rosto perto escuro" id="palcoFixo">
       <figure class="rosto3d" id="rosto3d">
         <div class="rosto3d-corpo">
-          <img class="r-pele" src="img/rosto-pele.webp?v=20261224k" width="864" height="1080" alt="Rosto feminino em 3D, de olhos fechados e boca fechada">
+          <img class="r-pele" src="img/rosto-pele.webp?v=20261225b" width="864" height="1080" alt="Rosto feminino em 3D, de olhos fechados e boca fechada">
         </div>
         <span class="dica-giro" aria-hidden="true">↔ Arraste para girar</span>
         <figcaption>Ilustração</figcaption>
       </figure>
-
       <div class="texto-palco">
         <div class="bloco hero on" data-bloco="0">
           <p class="trilha"><a href="index.html">Início</a> · Perdi dentes · Implante</p>
@@ -97,7 +88,6 @@
       <ol class="barra-paradas" aria-hidden="true"><li><span></span></li><li><span></span></li><li><span></span></li><li><span></span></li></ol>
     </div>
   </section>
-
   <section class="secao papel">
     <h2>Para quem é.</h2>
     <div class="para-quem">
@@ -105,7 +95,6 @@
       <div><h3>Pede mais cuidado</h3><ul><li>Pouco osso: às vezes precisa de enxerto antes.</li><li>Diabetes sem controle.</li><li>Cigarro: aumenta a chance de o pino não firmar.</li></ul></div>
     </div>
   </section>
-
   <section class="secao">
     <h2>Vai doer? E depois?</h2>
     <p class="lead">Com a anestesia, na cirurgia você sente pressão e vibração. O incômodo vem nos dias seguintes e costuma seguir este caminho:</p>
@@ -118,7 +107,6 @@
     </ol>
     <p class="alerta">Se a dor aumentar depois da primeira semana, mande mensagem no mesmo dia.</p>
   </section>
-
   <section class="secao papel">
     <h2>O que entra no orçamento.</h2>
     <p class="lead">Um implante é a soma de peças, e nem todo caso usa todas. Por isso o preço de anúncio raramente é o do seu caso.</p>
@@ -130,7 +118,6 @@
       <li><b>Enxerto</b>Só se faltar osso.</li>
     </ul>
   </section>
-
   <section class="secao">
     <h2>Perguntas sobre implante.</h2>
     <div class="faq">
@@ -140,7 +127,6 @@
       <details><summary>Quanto tempo leva tudo?</summary><p>Da cirurgia ao dente definitivo, costuma levar de 3 a 6 meses, o tempo de o osso se unir ao pino.</p></details>
     </div>
   </section>
-
   <section class="secao fecho papel">
     <h2>Comece contando qual dente falta.</h2>
     <p class="lead">A mensagem já sai dizendo que é sobre implante.</p>
@@ -148,93 +134,80 @@
     <a class="bt" href="tratamentos.html">Ver outros tratamentos</a>
   </section>
 </main>
-
 <footer class="rodape">Raiz Odontologia é uma clínica fictícia. Site de demonstração, sem atendimento real.</footer>
 <a class="bt cheio zap-fixo" href="#" data-zap="Olá, quero agendar uma avaliação de implante.">Agendar avaliação</a>
-
-
-<script type="module" src="js/rosto3d.js?v=20261224k"></script>
-<script src="js/idiomas.js?v=20261224k"></script>
-<script src="js/comum.js?v=20261224k"></script>
+<script type="module" src="js/rosto3d.js?v=20261225b"></script>
+<script src="js/idiomas.js?v=20261225b"></script>
+<script src="js/comum.js?v=20261225b"></script>
 <script>
 (function () {
-  const palco = document.getElementById("palco"), fixo = document.getElementById("palcoFixo");
-  const blocos = [...palco.querySelectorAll(".bloco")], barras = [...palco.querySelectorAll(".barra-paradas span")];
-  const TOPO = 0.2, N = 4, PASSO = (1 - TOPO) / N; let pedido = 0;
-  const viva = window.rolagemViva && rolagemViva(palco, Array.from({ length: N + 1 }, (_, k) => (k ? [TOPO + (k - 1) * PASSO, TOPO + k * PASSO] : [0, TOPO])));
-
-  /* estados do rosto 3D (mesmos nomes da página inicial; i = 1 usa a câmera do implante) */
-  function estadoDe(k, q) {
-    if (k === 0) return { marcar: 1, raiox: 1 };
-    if (k === 1) return { falta: 1, raiox: 1 };                       // exame: o espaço vazio no raio-X
-    if (k === 2) return { falta: 1, raiox: 1, plano: 1 };             // planejamento: o pino azul, ainda no computador
-    if (k === 3) return { falta: 1, raiox: 1, implante: 1 };          // cirurgia: o pino entra girando
-    // dente pronto, depois o rosto. Dente de baixo ou de trás fica escondido pelo lábio: a coroa assenta ainda no raio-X
-    const escondido = /^Inf/.test(primeiro) || +primeiro.slice(-1) >= 4;
-    return q < 0.7 ? { falta: 1, implante: 1, coroa: 1, ...(escondido ? { raiox: 1 } : {}) } : { falta: 1, implante: 1, coroa: 1, recua: 1 };
-  }
-  let primeiro = "Sup_D2";   // o implante vai no primeiro dente marcado (o 3D faz o mesmo)
-  document.addEventListener("dentes", (ev) => { primeiro = ev.detail[0] || "Sup_D2"; });
-  let chave = "";
-  function tick() {
-    const r = palco.getBoundingClientRect(), total = palco.offsetHeight - innerHeight;
-    const p = Math.min(1, Math.max(0, -r.top / total));
-    let k = 0, q = 0;
-    if (p >= TOPO) { k = Math.min(N, 1 + Math.floor((p - TOPO) / PASSO)); q = (p - TOPO - (k - 1) * PASSO) / PASSO; }
-    if (!viva) barras.forEach((b, j) => b.style.setProperty("--p", j + 1 < k ? 1 : j + 1 === k ? Math.min(1, q) : 0));
-    const e = estadoDe(k, q);
-    window.__rostoQ = Math.min(1, q);
-    const nova = k + JSON.stringify(e);
-    if (nova === chave) return;
-    chave = nova;
-    blocos.forEach((b) => b.classList.toggle("on", +b.dataset.bloco === k));
-    poeRaioX(fixo, !!e.raiox);
-    document.body.classList.toggle("marcando", k === 0);
-    window.__rosto = { i: 1, e };
-    document.dispatchEvent(new Event("rosto"));
-  }
-
-  /* odontograma: a mesma marcação do 3D, para teclado, leitor de tela e quem prefere tocar no número.
-     Numeração FDI, como a pessoa vê o rosto de frente: o lado direito dela fica à esquerda da tela.
-     No modelo, "E" é o lado de quem olha à esquerda (lado direito do paciente) */
-  const POS = ["", "incisivo central", "incisivo lateral", "canino", "primeiro pré-molar", "segundo pré-molar", "primeiro molar", "segundo molar"];
-  const LADO = { Sup_E: [1, "de cima, lado direito"], Sup_D: [2, "de cima, lado esquerdo"], Inf_D: [3, "de baixo, lado esquerdo"], Inf_E: [4, "de baixo, lado direito"] };
-  const info = (nome) => { const [, arco, l, n] = nome.match(/^(Sup|Inf)_([DE])(\d)$/); const [q, txt] = LADO[arco + "_" + l]; return { fdi: "" + q + n, nome: window.nomeDente ? nomeDente(q, +n) : POS[+n] + " " + txt }; };
-  // ordem numérica: 11–17, 21–27 | 31–37, 41–47
-  const ordem = [];
-  for (const arco of ["Sup_E", "Sup_D", "|", "Inf_D", "Inf_E"]) {
-    if (arco === "|") { ordem.push("|"); continue; }
-    for (let n = 1; n <= 7; n++) ordem.push(arco + n);
-  }
-  const odonto = document.getElementById("odonto"), botoes = {};
-  for (const nome of ordem) {
-    if (nome === "|") { const s = document.createElement("span"); s.className = "linha-meio"; s.setAttribute("aria-hidden", "true"); odonto.append(s); continue; }
-    const d = info(nome), b = document.createElement("button");
-    b.type = "button"; b.textContent = d.fdi; b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-label", d.fdi + ", " + d.nome);
-    b.addEventListener("click", () => document.dispatchEvent(new CustomEvent("marca-dente", { detail: nome })));
-    const acende = (n) => () => document.dispatchEvent(new CustomEvent("acende-dente", { detail: n }));
-    b.addEventListener("mouseenter", acende(nome)); b.addEventListener("focus", acende(nome));
-    b.addEventListener("mouseleave", acende(null)); b.addEventListener("blur", acende(null));
-    botoes[nome] = b; odonto.append(b);
-  }
-  // o 3D avisa a lista (e o contrário): marcados e o dente sob o mouse
-  const saida = document.getElementById("marcados"), zap = document.getElementById("zapDentes");
-  const BASE = T("Olá, quero agendar uma avaliação de implante.");
-  document.addEventListener("dentes", (ev) => {
-    const lista = ordem.filter((n) => ev.detail.includes(n));
-    for (const [n, b] of Object.entries(botoes)) b.setAttribute("aria-pressed", String(lista.includes(n)));
-    if (!lista.length) { saida.textContent = T("Nenhum dente marcado."); zap.dataset.zap = BASE; zap.textContent = T("Mandar no WhatsApp"); return; }
-    const ds = lista.map(info);
-    const l = ds.map((d) => d.fdi + " (" + d.nome + ")").join(", ");
-    saida.textContent = T(ds.length === 1 ? "Marcado: {l}." : "Marcados: {l}.", { l });
-    zap.dataset.zap = BASE + " " + T(ds.length === 1 ? "Falta o dente {l}." : "Faltam os dentes {l}.", { l });
-    zap.textContent = ds.length === 1 ? T("Mandar no WhatsApp com 1 dente") : T("Mandar no WhatsApp com {n} dentes", { n: ds.length });
-  });
-  document.addEventListener("dente-sobre", (ev) => { for (const [n, b] of Object.entries(botoes)) b.classList.toggle("sobre", n === ev.detail); });
-
-  addEventListener("scroll", () => { if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; tick(); }); }, { passive: true });
-  addEventListener("resize", tick);
-  tick();
+const palco = document.getElementById("palco"), fixo = document.getElementById("palcoFixo");
+const blocos = [...palco.querySelectorAll(".bloco")], barras = [...palco.querySelectorAll(".barra-paradas span")];
+const TOPO = 0.2, N = 4, PASSO = (1 - TOPO) / N; let pedido = 0;
+const viva = window.rolagemViva && rolagemViva(palco, Array.from({ length: N + 1 }, (_, k) => (k ? [TOPO + (k - 1) * PASSO, TOPO + k * PASSO] : [0, TOPO])));
+function estadoDe(k, q) {
+if (k === 0) return { marcar: 1, raiox: 1 };
+if (k === 1) return { falta: 1, raiox: 1 };
+if (k === 2) return { falta: 1, raiox: 1, plano: 1 };
+if (k === 3) return { falta: 1, raiox: 1, implante: 1 };
+const escondido = /^Inf/.test(primeiro) || +primeiro.slice(-1) >= 4;
+return q < 0.7 ? { falta: 1, implante: 1, coroa: 1, ...(escondido ? { raiox: 1 } : {}) } : { falta: 1, implante: 1, coroa: 1, recua: 1 };
+}
+let primeiro = "Sup_D2";
+document.addEventListener("dentes", (ev) => { primeiro = ev.detail[0] || "Sup_D2"; });
+let chave = "";
+function tick() {
+const r = palco.getBoundingClientRect(), total = palco.offsetHeight - innerHeight;
+const p = Math.min(1, Math.max(0, -r.top / total));
+let k = 0, q = 0;
+if (p >= TOPO) { k = Math.min(N, 1 + Math.floor((p - TOPO) / PASSO)); q = (p - TOPO - (k - 1) * PASSO) / PASSO; }
+if (!viva) barras.forEach((b, j) => b.style.setProperty("--p", j + 1 < k ? 1 : j + 1 === k ? Math.min(1, q) : 0));
+const e = estadoDe(k, q);
+window.__rostoQ = Math.min(1, q);
+const nova = k + JSON.stringify(e);
+if (nova === chave) return;
+chave = nova;
+blocos.forEach((b) => b.classList.toggle("on", +b.dataset.bloco === k));
+poeRaioX(fixo, !!e.raiox);
+document.body.classList.toggle("marcando", k === 0);
+window.__rosto = { i: 1, e };
+document.dispatchEvent(new Event("rosto"));
+}
+const POS = ["", "incisivo central", "incisivo lateral", "canino", "primeiro pré-molar", "segundo pré-molar", "primeiro molar", "segundo molar"];
+const LADO = { Sup_E: [1, "de cima, lado direito"], Sup_D: [2, "de cima, lado esquerdo"], Inf_D: [3, "de baixo, lado esquerdo"], Inf_E: [4, "de baixo, lado direito"] };
+const info = (nome) => { const [, arco, l, n] = nome.match(/^(Sup|Inf)_([DE])(\d)$/); const [q, txt] = LADO[arco + "_" + l]; return { fdi: "" + q + n, nome: window.nomeDente ? nomeDente(q, +n) : POS[+n] + " " + txt }; };
+const ordem = [];
+for (const arco of ["Sup_E", "Sup_D", "|", "Inf_D", "Inf_E"]) {
+if (arco === "|") { ordem.push("|"); continue; }
+for (let n = 1; n <= 7; n++) ordem.push(arco + n);
+}
+const odonto = document.getElementById("odonto"), botoes = {};
+for (const nome of ordem) {
+if (nome === "|") { const s = document.createElement("span"); s.className = "linha-meio"; s.setAttribute("aria-hidden", "true"); odonto.append(s); continue; }
+const d = info(nome), b = document.createElement("button");
+b.type = "button"; b.textContent = d.fdi; b.setAttribute("aria-pressed", "false"); b.setAttribute("aria-label", d.fdi + ", " + d.nome);
+b.addEventListener("click", () => document.dispatchEvent(new CustomEvent("marca-dente", { detail: nome })));
+const acende = (n) => () => document.dispatchEvent(new CustomEvent("acende-dente", { detail: n }));
+b.addEventListener("mouseenter", acende(nome)); b.addEventListener("focus", acende(nome));
+b.addEventListener("mouseleave", acende(null)); b.addEventListener("blur", acende(null));
+botoes[nome] = b; odonto.append(b);
+}
+const saida = document.getElementById("marcados"), zap = document.getElementById("zapDentes");
+const BASE = T("Olá, quero agendar uma avaliação de implante.");
+document.addEventListener("dentes", (ev) => {
+const lista = ordem.filter((n) => ev.detail.includes(n));
+for (const [n, b] of Object.entries(botoes)) b.setAttribute("aria-pressed", String(lista.includes(n)));
+if (!lista.length) { saida.textContent = T("Nenhum dente marcado."); zap.dataset.zap = BASE; zap.textContent = T("Mandar no WhatsApp"); return; }
+const ds = lista.map(info);
+const l = ds.map((d) => d.fdi + " (" + d.nome + ")").join(", ");
+saida.textContent = T(ds.length === 1 ? "Marcado: {l}." : "Marcados: {l}.", { l });
+zap.dataset.zap = BASE + " " + T(ds.length === 1 ? "Falta o dente {l}." : "Faltam os dentes {l}.", { l });
+zap.textContent = ds.length === 1 ? T("Mandar no WhatsApp com 1 dente") : T("Mandar no WhatsApp com {n} dentes", { n: ds.length });
+});
+document.addEventListener("dente-sobre", (ev) => { for (const [n, b] of Object.entries(botoes)) b.classList.toggle("sobre", n === ev.detail); });
+addEventListener("scroll", () => { if (!pedido) pedido = requestAnimationFrame(() => { pedido = 0; tick(); }); }, { passive: true });
+addEventListener("resize", tick);
+tick();
 })();
 </script>
 </body>

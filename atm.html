@@ -19,27 +19,21 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="site.css?v=20261224k">
-<!-- com WebGL a ilustração parada não aparece: o rosto 3D nasce sozinho. Se em 12 s o 3D não chegar, a ilustração volta -->
+<link rel="stylesheet" href="site.css?v=20261225b">
 <script>if(window.WebGLRenderingContext){var h=document.documentElement,volta=function(){if(!document.querySelector(".vivo"))h.classList.remove("tem3d")};h.classList.add("tem3d","abrindo");setTimeout(volta,25000);setTimeout(function(){if(!document.querySelector(".tela-carga"))h.classList.remove("abrindo")},4000);addEventListener("error",function(e){if(/rosto3d|three|GLTF|module specifier|WebGL/i.test((e.filename||"")+" "+(e.message||"")))volta()})}</script>
-<!-- o modelo (1,5 MB) e o three começam a baixar já, junto com a página, sem esperar um script chamar o outro -->
-<script src="js/nivel.js?v=20261224k"></script>
-<link rel="preload" href="modelo/rosto.json?v=20261224k" as="fetch" crossorigin>
-<!-- o mapa do three precisa vir antes de qualquer script de módulo, inclusive os pré-carregados (senão o 3D não abre) -->
+<script src="js/nivel.js?v=20261225b"></script>
+<link rel="preload" href="modelo/rosto.json?v=20261225b" as="fetch" crossorigin>
 <script type="importmap">{ "imports": { "three": "./js/vendor/three/three.module.min.js" } }</script>
 <link rel="modulepreload" href="js/vendor/three/three.module.min.js">
 <link rel="modulepreload" href="js/vendor/three/three.core.min.js">
-<link rel="modulepreload" href="js/rosto3d.js?v=20261224k">
-<!-- os complementos do three também vêm adiantados: antes só eram pedidos depois que o rosto3d.js chegava (uma volta a mais na rede) -->
+<link rel="modulepreload" href="js/rosto3d.js?v=20261225b">
 <link rel="modulepreload" href="js/vendor/three/addons/loaders/GLTFLoader.js">
 <link rel="modulepreload" href="js/vendor/three/addons/libs/meshopt_decoder.module.js">
 <link rel="modulepreload" href="js/vendor/three/addons/environments/RoomEnvironment.js">
 <link rel="modulepreload" href="js/vendor/three/addons/utils/BufferGeometryUtils.js">
 </head>
 <body>
-<!-- tela de carregamento com o jogo do dentinho (fecha sozinha quando o 3D fica pronto) -->
-<script src="js/carregando.js?v=20261224k"></script>
-
+<script src="js/carregando.js?v=20261225b"></script>
 <header class="barra">
   <a class="marca" href="index.html">Raiz Odontologia<small>Implante e reabilitação · São Paulo</small></a>
   <div class="acoes">
@@ -47,18 +41,15 @@
     <a class="bt cheio" href="#" data-zap="Olá, quero agendar uma avaliação da ATM.">Agendar avaliação</a>
   </div>
 </header>
-
 <main>
-  <!-- O MESMO ROSTO 3D, no raio-X de lado: a mandíbula abre e fecha sozinha; com o disco fora do lugar, ela estala -->
   <section class="palco trat-palco" id="palco">
     <div class="palco-fixo com-rosto perto" id="palcoFixo">
       <figure class="rosto3d" id="rosto3d">
         <div class="rosto3d-corpo">
-          <img class="r-pele" src="img/rosto-pele.webp?v=20261224k" width="864" height="1080" alt="Rosto feminino em 3D, de olhos fechados e boca fechada">
+          <img class="r-pele" src="img/rosto-pele.webp?v=20261225b" width="864" height="1080" alt="Rosto feminino em 3D, de olhos fechados e boca fechada">
         </div>
         <figcaption>Ilustração</figcaption>
       </figure>
-
       <div class="texto-palco">
         <div class="bloco hero on" data-bloco="0">
           <p class="trilha"><a href="index.html">Início</a> · Dor ou problema · ATM</p>
@@ -98,7 +89,6 @@
       <ol class="barra-paradas" aria-hidden="true"><li><span></span></li><li><span></span></li><li><span></span></li><li><span></span></li></ol>
     </div>
   </section>
-
   <section class="secao papel">
     <h2>Sinais de que vale avaliar.</h2>
     <div class="para-quem">
@@ -106,7 +96,6 @@
       <div><h3>Em volta</h3><ul><li>Dor de cabeça nas têmporas, ao acordar.</li><li>Dentes gastos ou trincados de tanto ranger.</li><li>Rosto cansado depois de comer algo duro.</li></ul></div>
     </div>
   </section>
-
   <section class="secao">
     <h2>O que costuma ajudar.</h2>
     <div class="para-quem tres">
@@ -115,7 +104,6 @@
       <div><h3>Com outros profissionais</h3><ul><li>Fisioterapia para a mandíbula, quando indicada.</li><li>Cuidado com o sono e o estresse, que fazem apertar os dentes.</li><li>Exame de imagem se a boca trava ou a dor não passa.</li></ul></div>
     </div>
   </section>
-
   <section class="secao papel">
     <h2>Como é a avaliação.</h2>
     <p class="lead">Sem aparelho e sem dor. Costuma ser assim:</p>
@@ -125,7 +113,6 @@
       <li><b>O plano</b>Você sai sabendo se precisa de placa, de exercícios ou só de acompanhar.</li>
     </ol>
   </section>
-
   <section class="secao">
     <h2>Perguntas sobre ATM.</h2>
     <div class="faq">
@@ -135,7 +122,6 @@
       <details><summary>Precisa de cirurgia?</summary><p>Raramente. A maioria dos casos melhora com placa, exercícios e mudanças de hábito.</p></details>
     </div>
   </section>
-
   <section class="secao fecho papel">
     <h2>Conte quando estala e se dói.</h2>
     <p class="lead">Se a boca já travou alguma vez, diga isso também. A mensagem já sai dizendo que é sobre a ATM.</p>
@@ -143,41 +129,37 @@
     <a class="bt" href="tratamentos.html">Ver outros tratamentos</a>
   </section>
 </main>
-
 <footer class="rodape">Raiz Odontologia é uma clínica fictícia. Site de demonstração, sem atendimento real.</footer>
 <a class="bt cheio zap-fixo" href="#" data-zap="Olá, quero agendar uma avaliação da ATM.">Agendar avaliação</a>
-
-
-<script type="module" src="js/rosto3d.js?v=20261224k"></script>
-<script src="js/idiomas.js?v=20261224k"></script>
-<script src="js/comum.js?v=20261224k"></script>
-<script src="js/passos.js?v=20261224k"></script>
+<script type="module" src="js/rosto3d.js?v=20261225b"></script>
+<script src="js/idiomas.js?v=20261225b"></script>
+<script src="js/comum.js?v=20261225b"></script>
+<script src="js/passos.js?v=20261225b"></script>
 <script>
 (function () {
-  let preso = true;
-  const TXT = {
-    certo: "No lugar: o disco acompanha o osso e a boca abre em silêncio.",
-    preso: "Para a frente: ao abrir, o osso passa por cima da borda do disco e estala.",
-  };
-  const RX = { atm: 1, raiox: 1 };
-  function estadoDe(k, q) {
-    if (k === 0) return { ...RX, abre: "ciclo", preso: preso ? 1 : 0 };         // abre e fecha sozinha; a pessoa troca o disco
-    if (k === 1) return { ...RX, abre: 0 };                                       // onde fica: boca fechada
-    if (k === 2) return { ...RX, preso: 1, abre: Math.round(Math.sin(Math.PI * Math.min(1, q / 0.9)) * 100) / 100 };   // a rolagem abre e fecha: dois estalos
-    if (k === 3) return { atm: 1, placa: 1 };                                     // a placa de cima, de rosto
-    return q < 0.5 ? { ...RX, abre: "ciclo" } : { recua: 1, labios: "sorriso" };
-  }
-  const passos = Passos.liga({ i: 1, estadoDe });
-  function atualiza() {
-    document.querySelectorAll("#disco button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.valor === "preso") === preso)));
-    document.getElementById("discoTxt").textContent = T(TXT[preso ? "preso" : "certo"]);
-    passos.atualiza();
-  }
-  Passos.troca(document.getElementById("disco"), (v) => { preso = v === "preso"; atualiza(); });
-  // o estalo do 3D acende o aviso "clic" (só no topo, onde ele fica à vista)
-  const aviso = document.getElementById("estalo");
-  document.addEventListener("estalo", () => { aviso.classList.remove("on"); void aviso.offsetWidth; aviso.classList.add("on"); });
-  atualiza();
+let preso = true;
+const TXT = {
+certo: "No lugar: o disco acompanha o osso e a boca abre em silêncio.",
+preso: "Para a frente: ao abrir, o osso passa por cima da borda do disco e estala.",
+};
+const RX = { atm: 1, raiox: 1 };
+function estadoDe(k, q) {
+if (k === 0) return { ...RX, abre: "ciclo", preso: preso ? 1 : 0 };
+if (k === 1) return { ...RX, abre: 0 };
+if (k === 2) return { ...RX, preso: 1, abre: Math.round(Math.sin(Math.PI * Math.min(1, q / 0.9)) * 100) / 100 };
+if (k === 3) return { atm: 1, placa: 1 };
+return q < 0.5 ? { ...RX, abre: "ciclo" } : { recua: 1, labios: "sorriso" };
+}
+const passos = Passos.liga({ i: 1, estadoDe });
+function atualiza() {
+document.querySelectorAll("#disco button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.valor === "preso") === preso)));
+document.getElementById("discoTxt").textContent = T(TXT[preso ? "preso" : "certo"]);
+passos.atualiza();
+}
+Passos.troca(document.getElementById("disco"), (v) => { preso = v === "preso"; atualiza(); });
+const aviso = document.getElementById("estalo");
+document.addEventListener("estalo", () => { aviso.classList.remove("on"); void aviso.offsetWidth; aviso.classList.add("on"); });
+atualiza();
 })();
 </script>
 </body>

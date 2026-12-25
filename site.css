@@ -6,7 +6,6 @@
 --linha: #DDD7CC;
 --gengiva: #D4918B;
 --gengiva-escura: #A9605A;
---titanio: #8C939B;
 --raiox: #121314;
 --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
 --sans: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
@@ -69,14 +68,6 @@ opacity: 0; transform: scale(.985); transition: opacity .7s ease, transform .9s 
 .tem3d .rosto3d-corpo > img { opacity: 0; }
 .tem3d .palco-fixo:not(.vivo) .dica-giro { opacity: 0 !important; }
 .vivo .r-canvas { transition: none; }
-.r-carga { position: absolute; left: var(--lx, 46%); top: var(--ly, 69%); transform: translate(-50%, -50%); z-index: 2; pointer-events: none;
-display: grid; justify-items: center; gap: 10px; font: 300 clamp(40px, 5vw, 64px)/1 var(--serif); font-variant-numeric: tabular-nums;
-color: var(--tinta, #1d1f21); transition: opacity .45s ease, transform .6s cubic-bezier(.2,.7,.2,1); }
-.r-carga-n::after { content: "%"; font-size: .4em; vertical-align: .9em; margin-left: .12em; opacity: .55; }
-.r-carga-b { width: 72px; height: 1px; background: currentColor; opacity: .25; transform-origin: left; transform: scaleX(var(--p, .03)); transition: transform .3s ease-out; }
-.vivo .r-carga { opacity: 0; transform: translate(-50%, -50%) scale(.4); transition: opacity .35s ease, transform .5s cubic-bezier(.5,0,.75,0); }
-.palco-fixo.escuro .r-carga { color: #EEF3F7; }
-@media (prefers-reduced-motion: reduce) { .r-carga { display: none; } }
 .vivo .rosto3d-corpo { animation: none; }
 .rosto3d figcaption { position: absolute; right: 8px; bottom: 6px; font: 14px/1 var(--sans); letter-spacing: .06em; color: var(--suave); background: rgba(243,240,234,.8); padding: 5px 8px; border-radius: 6px; }
 @media (min-width: 761px) {
@@ -95,7 +86,6 @@ color: var(--tinta, #1d1f21); transition: opacity .45s ease, transform .6s cubic
 .passos li::before { counter-increment: p; content: counter(p); font: 500 44px/1 var(--serif); display: block; margin-bottom: 12px; color: var(--gengiva-escura); }
 .passos h3 { font-size: 26px; margin-bottom: 8px; }
 .passos { padding: 0; }
-.duas { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(32px, 6vw, 96px); align-items: start; }
 .quem { margin-top: 24px; font-size: 16px; color: var(--suave); }
 .faq { margin-top: 48px; max-width: 820px; }
 .faq details { border-top: 1px solid var(--linha); }
@@ -157,7 +147,7 @@ body { font-size: 17px; }
 .marca small { display: none; }
 .barra .bt { min-height: 44px; padding: 0 12px; font-size: 14px; }
 .barra .bt.cheio { display: none; }
-.passos, .duas, .para-quem { grid-template-columns: 1fr; }
+.passos, .para-quem { grid-template-columns: 1fr; }
 .linha-tempo { grid-template-columns: 1fr; gap: 18px; border-left: 3px solid var(--gengiva); }
 .linha-tempo li { border-top: 0; padding: 0 0 0 20px; }
 .linha-tempo li::before { left: -9px; top: 6px; }
@@ -177,7 +167,6 @@ body { font-size: 17px; }
 .marque .dica { font-size: 15px; color: var(--suave); margin-top: 6px; max-width: 40ch; }
 .escuro .marque .dica { color: #C9D4DE; }
 .odonto { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 4px; margin-top: 14px; max-width: 520px; }
-.odonto .meio { grid-column: span 1; }
 .odonto button { min-height: 36px; padding: 0; border-radius: 8px; border: 1.5px solid rgba(238,243,247,.28); background: transparent; color: inherit; font: 600 13px/1 var(--sans); cursor: pointer; transition: background-color .2s, border-color .2s, transform .15s; }
 .odonto button:hover, .odonto button.sobre { border-color: #EEF3F7; }
 .odonto button[aria-pressed="true"] { background: #E5533B; border-color: #E5533B; color: #fff; }
@@ -308,11 +297,6 @@ body.marcando .barra-paradas { opacity: 0; }
 .escuro .controle .faixa-nome { color: #EEF3F7; }
 .escuro .controle .faixa-txt { color: #C9D4DE; }
 .escuro .controle .bt.cheio { background: #EEF3F7; color: var(--raiox); border-color: #EEF3F7; }
-.chegar .duas { align-items: center; }
-@media (prefers-reduced-motion: no-preference) {
-.chegar h2 { opacity: 0; transform: translateY(14px); }
-.chegar.visto h2 { opacity: 1; transform: none; transition: opacity .5s ease, transform .5s ease; }
-}
 @media (max-width: 760px) {
 .palco:not(.trat-palco) .hero .botoes > :not(.cheio) { display: none; }
 .palco:not(.trat-palco) .hero .botoes { margin-top: 14px; }

@@ -19,27 +19,21 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="site.css?v=20261224k">
-<!-- com WebGL a ilustração parada não aparece: o rosto 3D nasce sozinho. Se em 12 s o 3D não chegar, a ilustração volta -->
+<link rel="stylesheet" href="site.css?v=20261225b">
 <script>if(window.WebGLRenderingContext){var h=document.documentElement,volta=function(){if(!document.querySelector(".vivo"))h.classList.remove("tem3d")};h.classList.add("tem3d","abrindo");setTimeout(volta,25000);setTimeout(function(){if(!document.querySelector(".tela-carga"))h.classList.remove("abrindo")},4000);addEventListener("error",function(e){if(/rosto3d|three|GLTF|module specifier|WebGL/i.test((e.filename||"")+" "+(e.message||"")))volta()})}</script>
-<!-- o modelo (1,5 MB) e o three começam a baixar já, junto com a página, sem esperar um script chamar o outro -->
-<script src="js/nivel.js?v=20261224k"></script>
-<link rel="preload" href="modelo/rosto.json?v=20261224k" as="fetch" crossorigin>
-<!-- o mapa do three precisa vir antes de qualquer script de módulo, inclusive os pré-carregados (senão o 3D não abre) -->
+<script src="js/nivel.js?v=20261225b"></script>
+<link rel="preload" href="modelo/rosto.json?v=20261225b" as="fetch" crossorigin>
 <script type="importmap">{ "imports": { "three": "./js/vendor/three/three.module.min.js" } }</script>
 <link rel="modulepreload" href="js/vendor/three/three.module.min.js">
 <link rel="modulepreload" href="js/vendor/three/three.core.min.js">
-<link rel="modulepreload" href="js/rosto3d.js?v=20261224k">
-<!-- os complementos do three também vêm adiantados: antes só eram pedidos depois que o rosto3d.js chegava (uma volta a mais na rede) -->
+<link rel="modulepreload" href="js/rosto3d.js?v=20261225b">
 <link rel="modulepreload" href="js/vendor/three/addons/loaders/GLTFLoader.js">
 <link rel="modulepreload" href="js/vendor/three/addons/libs/meshopt_decoder.module.js">
 <link rel="modulepreload" href="js/vendor/three/addons/environments/RoomEnvironment.js">
 <link rel="modulepreload" href="js/vendor/three/addons/utils/BufferGeometryUtils.js">
 </head>
 <body>
-<!-- tela de carregamento com o jogo do dentinho (fecha sozinha quando o 3D fica pronto) -->
-<script src="js/carregando.js?v=20261224k"></script>
-
+<script src="js/carregando.js?v=20261225b"></script>
 <header class="barra">
   <a class="marca" href="index.html">Raiz Odontologia<small>Implante e reabilitação · São Paulo</small></a>
   <div class="acoes">
@@ -47,19 +41,16 @@
     <a class="bt cheio" href="#" data-zap="Olá, estou com dor de dente e quero uma avaliação.">Agendar avaliação</a>
   </div>
 </header>
-
 <main>
-  <!-- O MESMO ROSTO 3D no raio-X: primeiro a pessoa toca no dente que dói e diz como é a dor; depois os 4 passos -->
   <section class="palco trat-palco" id="palco">
     <div class="palco-fixo com-rosto perto escuro" id="palcoFixo">
       <figure class="rosto3d" id="rosto3d">
         <div class="rosto3d-corpo">
-          <img class="r-pele" src="img/rosto-pele.webp?v=20261224k" width="864" height="1080" alt="Rosto feminino em 3D, de olhos fechados e boca fechada">
+          <img class="r-pele" src="img/rosto-pele.webp?v=20261225b" width="864" height="1080" alt="Rosto feminino em 3D, de olhos fechados e boca fechada">
         </div>
         <span class="dica-giro" aria-hidden="true">↔ Arraste para girar</span>
         <figcaption>Ilustração</figcaption>
       </figure>
-
       <div class="texto-palco">
         <div class="bloco hero on compacto" data-bloco="0">
           <p class="trilha"><a href="index.html">Início</a> · Estou com dor · Canal</p>
@@ -105,13 +96,11 @@
       <ol class="barra-paradas" aria-hidden="true"><li><span></span></li><li><span></span></li><li><span></span></li><li><span></span></li></ol>
     </div>
   </section>
-
   <section class="secao papel">
     <h2>Quando não dá para esperar.</h2>
     <p class="alerta">Rosto inchado, febre ou dificuldade para abrir a boca: procure atendimento no mesmo dia. Se estiver difícil engolir ou respirar, vá a um pronto-socorro agora.</p>
     <p class="lead">Nos outros casos, mande a mensagem com o dente e como dói. A avaliação é marcada o quanto antes.</p>
   </section>
-
   <section class="secao">
     <h2>Vai doer?</h2>
     <p class="lead">Com a anestesia, durante o tratamento você sente só pressão. Depois, costuma ser assim:</p>
@@ -122,7 +111,6 @@
     </ol>
     <p class="alerta">Se a dor aumentar em vez de diminuir, mande mensagem no mesmo dia.</p>
   </section>
-
   <section class="secao papel">
     <h2>Perguntas sobre canal.</h2>
     <div class="faq">
@@ -132,7 +120,6 @@
       <details><summary>Dente de trás tem mais canais?</summary><p>Tem. Os molares costumam ter três ou quatro, por isso o tratamento neles leva mais tempo.</p></details>
     </div>
   </section>
-
   <section class="secao fecho">
     <h2>Comece dizendo qual dente dói.</h2>
     <p class="lead">A mensagem já sai com o dente e como é a dor.</p>
@@ -140,46 +127,42 @@
     <a class="bt" href="tratamentos.html">Ver outros tratamentos</a>
   </section>
 </main>
-
 <footer class="rodape">Raiz Odontologia é uma clínica fictícia. Site de demonstração, sem atendimento real.</footer>
 <a class="bt cheio zap-fixo" href="#" data-zap="Olá, estou com dor de dente e quero uma avaliação.">Agendar avaliação</a>
-
-
-<script type="module" src="js/rosto3d.js?v=20261224k"></script>
-<script src="js/idiomas.js?v=20261224k"></script>
-<script src="js/comum.js?v=20261224k"></script>
-<script src="js/passos.js?v=20261224k"></script>
+<script type="module" src="js/rosto3d.js?v=20261225b"></script>
+<script src="js/idiomas.js?v=20261225b"></script>
+<script src="js/comum.js?v=20261225b"></script>
+<script src="js/passos.js?v=20261225b"></script>
 <script>
 (function () {
-  function estadoDe(k, q) {
-    if (k === 0) return { marcar: 2, raiox: 1 };                 // um dente só
-    if (k === 1) return { raiox: 1 };                            // o nervo do dente acende em vermelho
-    if (k === 2) return { raiox: 1, limpa: 1 };                  // o vermelho vai embora
-    if (k === 3) return { raiox: 1, canal: 1 };                  // enche de branco da raiz para cima
-    return q < 0.55 ? { raiox: 1, canal: 1, restaura: 1 } : { canal: 1, recua: 1 };   // a restauração fecha a coroa, depois o rosto
-  }
-  Passos.liga({ i: 4, estadoDe });
-  Passos.odonto(document.getElementById("odonto"));
-
-  let dente = null;
-  const sintomas = [...document.querySelectorAll("#sintomas button")];
-  const saida = document.getElementById("marcados"), zaps = [document.getElementById("zapDor"), document.getElementById("zapFim")];
-  function junta(l) { return l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " " + T("e") + " " + l[l.length - 1]; }
-  function escreve() {
-    const ds = sintomas.filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.dataset.valor);
-    let msg;
-    if (dente) { const d = Passos.info(dente); msg = T("Olá, estou com dor no dente {d}.", { d: d.fdi + " (" + d.nome + ")" }); saida.textContent = T("Dente {fdi}: {nome}.", d); }
-    else { msg = T("Olá, estou com dor de dente."); saida.textContent = T("Nenhum dente marcado."); }
-    const dor = ds.filter((v) => v !== "gengiva").map((v) => T(v));
-    if (dor.length) msg += " " + T("Dói {x}.", { x: junta(dor) });
-    if (ds.includes("gengiva")) msg += " " + T("A gengiva está inchada.");
-    msg += " " + T("Quero uma avaliação.");
-    zaps.forEach((z) => (z.dataset.zap = msg));
-    zaps[0].textContent = dente ? T("Mandar no WhatsApp com o dente {fdi}", Passos.info(dente)) : T("Mandar no WhatsApp");
-  }
-  sintomas.forEach((b) => b.addEventListener("click", () => { b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); escreve(); }));
-  document.addEventListener("dentes", (ev) => { dente = ev.detail[0] || null; escreve(); });
-  escreve();
+function estadoDe(k, q) {
+if (k === 0) return { marcar: 2, raiox: 1 };
+if (k === 1) return { raiox: 1 };
+if (k === 2) return { raiox: 1, limpa: 1 };
+if (k === 3) return { raiox: 1, canal: 1 };
+return q < 0.55 ? { raiox: 1, canal: 1, restaura: 1 } : { canal: 1, recua: 1 };
+}
+Passos.liga({ i: 4, estadoDe });
+Passos.odonto(document.getElementById("odonto"));
+let dente = null;
+const sintomas = [...document.querySelectorAll("#sintomas button")];
+const saida = document.getElementById("marcados"), zaps = [document.getElementById("zapDor"), document.getElementById("zapFim")];
+function junta(l) { return l.length < 2 ? l.join("") : l.slice(0, -1).join(", ") + " " + T("e") + " " + l[l.length - 1]; }
+function escreve() {
+const ds = sintomas.filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.dataset.valor);
+let msg;
+if (dente) { const d = Passos.info(dente); msg = T("Olá, estou com dor no dente {d}.", { d: d.fdi + " (" + d.nome + ")" }); saida.textContent = T("Dente {fdi}: {nome}.", d); }
+else { msg = T("Olá, estou com dor de dente."); saida.textContent = T("Nenhum dente marcado."); }
+const dor = ds.filter((v) => v !== "gengiva").map((v) => T(v));
+if (dor.length) msg += " " + T("Dói {x}.", { x: junta(dor) });
+if (ds.includes("gengiva")) msg += " " + T("A gengiva está inchada.");
+msg += " " + T("Quero uma avaliação.");
+zaps.forEach((z) => (z.dataset.zap = msg));
+zaps[0].textContent = dente ? T("Mandar no WhatsApp com o dente {fdi}", Passos.info(dente)) : T("Mandar no WhatsApp");
+}
+sintomas.forEach((b) => b.addEventListener("click", () => { b.setAttribute("aria-pressed", String(b.getAttribute("aria-pressed") !== "true")); escreve(); }));
+document.addEventListener("dentes", (ev) => { dente = ev.detail[0] || null; escreve(); });
+escreve();
 })();
 </script>
 </body>

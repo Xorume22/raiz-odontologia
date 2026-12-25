@@ -19,10 +19,9 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="site.css?v=20261224k">
+<link rel="stylesheet" href="site.css?v=20261225b">
 </head>
 <body class="pagina-texto">
-
 <header class="barra">
   <a class="marca" href="index.html">Raiz Odontologia<small>Implante e reabilitação · São Paulo</small></a>
   <div class="acoes">
@@ -30,7 +29,6 @@
     <a class="bt cheio" href="#" data-zap="Olá, quero agendar uma avaliação para uma pessoa idosa.">Agendar avaliação</a>
   </div>
 </header>
-
 <main>
   <section class="texto-topo">
     <p class="trilha"><a href="index.html">Início</a> · <a href="tratamentos.html">Tratamentos</a> · Idosos</p>
@@ -64,7 +62,6 @@
       <div><h3>Prótese (dentadura)</h3><ul><li>Todos ou vários dentes, sem cirurgia.</li><li>Sai para limpar e para dormir.</li><li><a href="protese.html">Ver prótese</a></li></ul></div>
     </div>
   </section>
-
   <section class="secao">
     <h2>Sinais de que é hora de ir ao dentista.</h2>
     <div class="para-quem">
@@ -72,7 +69,6 @@
       <div><h3>Na boca</h3><ul><li>Dentadura solta, que machuca ou faz barulho.</li><li>Ferida que não sara em duas semanas.</li><li>Gengiva que sangra ou dente mole.</li></ul></div>
     </div>
   </section>
-
   <section class="secao papel">
     <h2>Como é a consulta.</h2>
     <p class="lead">Sem pressa e com quem acompanha por perto. Costuma ser assim:</p>
@@ -82,7 +78,6 @@
       <li><b>O plano</b>As opções com o que cada uma pede de tempo e de cuidado. A decisão é da pessoa e da família.</li>
     </ol>
   </section>
-
   <section class="secao">
     <h2>Perguntas da família.</h2>
     <div class="faq">
@@ -92,7 +87,6 @@
       <details><summary>Posso acompanhar a consulta?</summary><p>Pode e ajuda. Quem acompanha ouve as explicações, tira dúvidas e ajuda nos cuidados em casa.</p></details>
     </div>
   </section>
-
   <section class="secao fecho papel">
     <h2>Comece contando o caso.</h2>
     <p class="lead">Pode ser a própria pessoa ou alguém da família. A mensagem já sai dizendo o que falta.</p>
@@ -100,42 +94,38 @@
     <a class="bt" href="tratamentos.html">Ver outros tratamentos</a>
   </section>
 </main>
-
 <footer class="rodape">Raiz Odontologia é uma clínica fictícia. Site de demonstração, sem atendimento real.</footer>
 <a class="bt cheio zap-fixo" href="#" data-zap="Olá, quero agendar uma avaliação para uma pessoa idosa.">Agendar avaliação</a>
-
-
-<script src="js/idiomas.js?v=20261224k"></script>
-<script src="js/comum.js?v=20261224k"></script>
-<script src="js/passos.js?v=20261224k"></script>
+<script src="js/idiomas.js?v=20261225b"></script>
+<script src="js/comum.js?v=20261225b"></script>
+<script src="js/passos.js?v=20261225b"></script>
 <script>
 (function () {
-  let caso = "poucos";
-  const TXT = {
-    poucos: "Ponte ou implante: o dente novo fica fixo, ao lado dos que ficaram.",
-    fixo: "Protocolo: todos os dentes de cima numa peça só, presa em implantes.",
-    tira: "Prótese: os dentes numa base cor de gengiva, que sai para limpar.",
-  };
-  const PASSO = {
-    poucos: "Ponte ou implante, conforme os dentes que ficaram e o osso. O plano é explicado à pessoa e a quem a acompanha.",
-    fixo: "Os implantes entram e, em geral, a prótese fixa provisória já sai no mesmo período. O plano é explicado à pessoa e a quem a acompanha.",
-    tira: "Molde, prova em cera e a prótese pronta, com ajustes nas primeiras semanas. O plano é explicado à pessoa e a quem a acompanha.",
-  };
-  const MSG = {
-    poucos: "Olá, quero agendar uma avaliação para uma pessoa idosa. Faltam um ou poucos dentes.",
-    fixo: "Olá, quero agendar uma avaliação para uma pessoa idosa. Faltam todos os dentes e queremos algo fixo.",
-    tira: "Olá, quero agendar uma avaliação para uma pessoa idosa. Faltam todos os dentes e preferimos prótese removível.",
-  };
-  const zaps = [document.getElementById("zapTopo"), document.getElementById("zapFim")];
-
-  function atualiza() {
-    document.querySelectorAll("#caso button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.valor === caso)));
-    document.getElementById("casoTxt").textContent = T(TXT[caso]);
-    document.getElementById("passoTxt").textContent = T(PASSO[caso]);
-    zaps.forEach((z) => (z.dataset.zap = T(MSG[caso])));
-  }
-  Passos.troca(document.getElementById("caso"), (v) => { caso = v; atualiza(); });
-  atualiza();
+let caso = "poucos";
+const TXT = {
+poucos: "Ponte ou implante: o dente novo fica fixo, ao lado dos que ficaram.",
+fixo: "Protocolo: todos os dentes de cima numa peça só, presa em implantes.",
+tira: "Prótese: os dentes numa base cor de gengiva, que sai para limpar.",
+};
+const PASSO = {
+poucos: "Ponte ou implante, conforme os dentes que ficaram e o osso. O plano é explicado à pessoa e a quem a acompanha.",
+fixo: "Os implantes entram e, em geral, a prótese fixa provisória já sai no mesmo período. O plano é explicado à pessoa e a quem a acompanha.",
+tira: "Molde, prova em cera e a prótese pronta, com ajustes nas primeiras semanas. O plano é explicado à pessoa e a quem a acompanha.",
+};
+const MSG = {
+poucos: "Olá, quero agendar uma avaliação para uma pessoa idosa. Faltam um ou poucos dentes.",
+fixo: "Olá, quero agendar uma avaliação para uma pessoa idosa. Faltam todos os dentes e queremos algo fixo.",
+tira: "Olá, quero agendar uma avaliação para uma pessoa idosa. Faltam todos os dentes e preferimos prótese removível.",
+};
+const zaps = [document.getElementById("zapTopo"), document.getElementById("zapFim")];
+function atualiza() {
+document.querySelectorAll("#caso button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.valor === caso)));
+document.getElementById("casoTxt").textContent = T(TXT[caso]);
+document.getElementById("passoTxt").textContent = T(PASSO[caso]);
+zaps.forEach((z) => (z.dataset.zap = T(MSG[caso])));
+}
+Passos.troca(document.getElementById("caso"), (v) => { caso = v; atualiza(); });
+atualiza();
 })();
 </script>
 </body>

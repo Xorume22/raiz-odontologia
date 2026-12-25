@@ -19,27 +19,21 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="site.css?v=20261224k">
-<!-- com WebGL a ilustração parada não aparece: o rosto 3D nasce sozinho. Se em 12 s o 3D não chegar, a ilustração volta -->
+<link rel="stylesheet" href="site.css?v=20261225b">
 <script>if(window.WebGLRenderingContext){var h=document.documentElement,volta=function(){if(!document.querySelector(".vivo"))h.classList.remove("tem3d")};h.classList.add("tem3d","abrindo");setTimeout(volta,25000);setTimeout(function(){if(!document.querySelector(".tela-carga"))h.classList.remove("abrindo")},4000);addEventListener("error",function(e){if(/rosto3d|three|GLTF|module specifier|WebGL/i.test((e.filename||"")+" "+(e.message||"")))volta()})}</script>
-<!-- o modelo (1,5 MB) e o three começam a baixar já, junto com a página, sem esperar um script chamar o outro -->
-<script src="js/nivel.js?v=20261224k"></script>
-<link rel="preload" href="modelo/rosto.json?v=20261224k" as="fetch" crossorigin>
-<!-- o mapa do three precisa vir antes de qualquer script de módulo, inclusive os pré-carregados (senão o 3D não abre) -->
+<script src="js/nivel.js?v=20261225b"></script>
+<link rel="preload" href="modelo/rosto.json?v=20261225b" as="fetch" crossorigin>
 <script type="importmap">{ "imports": { "three": "./js/vendor/three/three.module.min.js" } }</script>
 <link rel="modulepreload" href="js/vendor/three/three.module.min.js">
 <link rel="modulepreload" href="js/vendor/three/three.core.min.js">
-<link rel="modulepreload" href="js/rosto3d.js?v=20261224k">
-<!-- os complementos do three também vêm adiantados: antes só eram pedidos depois que o rosto3d.js chegava (uma volta a mais na rede) -->
+<link rel="modulepreload" href="js/rosto3d.js?v=20261225b">
 <link rel="modulepreload" href="js/vendor/three/addons/loaders/GLTFLoader.js">
 <link rel="modulepreload" href="js/vendor/three/addons/libs/meshopt_decoder.module.js">
 <link rel="modulepreload" href="js/vendor/three/addons/environments/RoomEnvironment.js">
 <link rel="modulepreload" href="js/vendor/three/addons/utils/BufferGeometryUtils.js">
 </head>
 <body>
-<!-- tela de carregamento com o jogo do dentinho (fecha sozinha quando o 3D fica pronto) -->
-<script src="js/carregando.js?v=20261224k"></script>
-
+<script src="js/carregando.js?v=20261225b"></script>
 <header class="barra">
   <a class="marca" href="index.html">Raiz Odontologia<small>Implante e reabilitação · São Paulo</small></a>
   <div class="acoes">
@@ -47,18 +41,15 @@
     <a class="bt cheio" href="#" data-zap="Olá, quero agendar uma avaliação de lentes.">Agendar avaliação</a>
   </div>
 </header>
-
 <main>
-  <!-- O MESMO ROSTO 3D: primeiro a pessoa troca entre hoje e com lentes, e escolhe a cor; depois os 4 passos -->
   <section class="palco trat-palco" id="palco">
     <div class="palco-fixo com-rosto perto" id="palcoFixo">
       <figure class="rosto3d" id="rosto3d">
         <div class="rosto3d-corpo">
-          <img class="r-pele" src="img/rosto-pele.webp?v=20261224k" width="864" height="1080" alt="Rosto feminino em 3D, de olhos fechados e boca fechada">
+          <img class="r-pele" src="img/rosto-pele.webp?v=20261225b" width="864" height="1080" alt="Rosto feminino em 3D, de olhos fechados e boca fechada">
         </div>
         <figcaption>Ilustração</figcaption>
       </figure>
-
       <div class="texto-palco">
         <div class="bloco hero on" data-bloco="0">
           <p class="trilha"><a href="index.html">Início</a> · Cor e formato</p>
@@ -103,7 +94,6 @@
       <ol class="barra-paradas" aria-hidden="true"><li><span></span></li><li><span></span></li><li><span></span></li><li><span></span></li></ol>
     </div>
   </section>
-
   <section class="secao papel">
     <h2>Para quem é.</h2>
     <div class="para-quem">
@@ -111,7 +101,6 @@
       <div><h3>Pede mais cuidado</h3><ul><li>Quem range ou aperta os dentes.</li><li>Gengiva inflamada: trata primeiro.</li><li>Dentes muito tortos: às vezes é melhor <a href="aparelho.html">alinhar antes</a>.</li></ul></div>
     </div>
   </section>
-
   <section class="secao">
     <h2>Perguntas sobre lentes.</h2>
     <div class="faq">
@@ -121,7 +110,6 @@
       <details><summary>Dá para fazer só em alguns dentes?</summary><p>Dá. O comum é fazer nos dentes que aparecem quando você sorri, mas o número sai do planejamento.</p></details>
     </div>
   </section>
-
   <section class="secao fecho papel">
     <h2>Comece mandando uma foto do sorriso.</h2>
     <p class="lead">A mensagem já sai com a cor que você escolheu aqui.</p>
@@ -129,41 +117,36 @@
     <a class="bt" href="tratamentos.html">Ver outros tratamentos</a>
   </section>
 </main>
-
 <footer class="rodape">Raiz Odontologia é uma clínica fictícia. Site de demonstração, sem atendimento real.</footer>
 <a class="bt cheio zap-fixo" href="#" data-zap="Olá, quero agendar uma avaliação de lentes.">Agendar avaliação</a>
-
-
-<script type="module" src="js/rosto3d.js?v=20261224k"></script>
-<script src="js/idiomas.js?v=20261224k"></script>
-<script src="js/comum.js?v=20261224k"></script>
-<script src="js/passos.js?v=20261224k"></script>
+<script type="module" src="js/rosto3d.js?v=20261225b"></script>
+<script src="js/idiomas.js?v=20261225b"></script>
+<script src="js/comum.js?v=20261225b"></script>
+<script src="js/passos.js?v=20261225b"></script>
 <script>
 (function () {
-  const NOMES = ["Natural", "Clara", "Bem clara"];
-  let com = true, tom = 1;
-  const tomTxt = document.getElementById("tomTxt"), zaps = [document.getElementById("zapTom"), document.getElementById("zapFim")];
-
-  function estadoDe(k, q) {
-    if (k === 0) return com ? { facetas: 1, tom, labios: "entreaberto" } : { amarelo: 1, labios: "entreaberto" };
-    if (k === 1) return { amarelo: 1, labios: "entreaberto" };
-    if (k === 2) return { facetas: 1, prova: 1, tom, amarelo: 1 };     // resina por cima dos dentes de hoje: os vizinhos continuam amarelados
-    if (k === 3) return { facetas: 1, tom };
-    return q < 0.5 ? { facetas: 1, tom } : { facetas: 1, tom, recua: 1 };
-  }
-  const passos = Passos.liga({ i: 3, estadoDe, qHero: 1 });
-
-  function atualiza() {
-    document.querySelectorAll("#antes button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.valor === "com") === com)));
-    document.getElementById("tons").classList.toggle("apagado", !com);
-    tomTxt.textContent = com ? T("{cor}. A cor final é escolhida com você, ao lado dos dentes de baixo, com luz do dia.", { cor: T(NOMES[tom]) }) : T("Hoje: dentes amarelados e foscos. Toque em “Com lentes” ou numa cor.");
-    const msg = T("Olá, quero agendar uma avaliação de lentes. Na simulação do site gostei da cor {cor}.", { cor: T(NOMES[tom]).toLowerCase() });
-    zaps.forEach((z) => (z.dataset.zap = msg));
-    passos.atualiza();
-  }
-  Passos.troca(document.getElementById("antes"), (v) => { com = v === "com"; atualiza(); });
-  Passos.troca(document.getElementById("tons"), (v) => { tom = +v; com = true; atualiza(); });
-  atualiza();
+const NOMES = ["Natural", "Clara", "Bem clara"];
+let com = true, tom = 1;
+const tomTxt = document.getElementById("tomTxt"), zaps = [document.getElementById("zapTom"), document.getElementById("zapFim")];
+function estadoDe(k, q) {
+if (k === 0) return com ? { facetas: 1, tom, labios: "entreaberto" } : { amarelo: 1, labios: "entreaberto" };
+if (k === 1) return { amarelo: 1, labios: "entreaberto" };
+if (k === 2) return { facetas: 1, prova: 1, tom, amarelo: 1 };
+if (k === 3) return { facetas: 1, tom };
+return q < 0.5 ? { facetas: 1, tom } : { facetas: 1, tom, recua: 1 };
+}
+const passos = Passos.liga({ i: 3, estadoDe, qHero: 1 });
+function atualiza() {
+document.querySelectorAll("#antes button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.valor === "com") === com)));
+document.getElementById("tons").classList.toggle("apagado", !com);
+tomTxt.textContent = com ? T("{cor}. A cor final é escolhida com você, ao lado dos dentes de baixo, com luz do dia.", { cor: T(NOMES[tom]) }) : T("Hoje: dentes amarelados e foscos. Toque em “Com lentes” ou numa cor.");
+const msg = T("Olá, quero agendar uma avaliação de lentes. Na simulação do site gostei da cor {cor}.", { cor: T(NOMES[tom]).toLowerCase() });
+zaps.forEach((z) => (z.dataset.zap = msg));
+passos.atualiza();
+}
+Passos.troca(document.getElementById("antes"), (v) => { com = v === "com"; atualiza(); });
+Passos.troca(document.getElementById("tons"), (v) => { tom = +v; com = true; atualiza(); });
+atualiza();
 })();
 </script>
 </body>

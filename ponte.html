@@ -19,27 +19,21 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="site.css?v=20261224k">
-<!-- com WebGL a ilustração parada não aparece: o rosto 3D nasce sozinho. Se em 12 s o 3D não chegar, a ilustração volta -->
+<link rel="stylesheet" href="site.css?v=20261225b">
 <script>if(window.WebGLRenderingContext){var h=document.documentElement,volta=function(){if(!document.querySelector(".vivo"))h.classList.remove("tem3d")};h.classList.add("tem3d","abrindo");setTimeout(volta,25000);setTimeout(function(){if(!document.querySelector(".tela-carga"))h.classList.remove("abrindo")},4000);addEventListener("error",function(e){if(/rosto3d|three|GLTF|module specifier|WebGL/i.test((e.filename||"")+" "+(e.message||"")))volta()})}</script>
-<!-- o modelo (1,5 MB) e o three começam a baixar já, junto com a página, sem esperar um script chamar o outro -->
-<script src="js/nivel.js?v=20261224k"></script>
-<link rel="preload" href="modelo/rosto.json?v=20261224k" as="fetch" crossorigin>
-<!-- o mapa do three precisa vir antes de qualquer script de módulo, inclusive os pré-carregados (senão o 3D não abre) -->
+<script src="js/nivel.js?v=20261225b"></script>
+<link rel="preload" href="modelo/rosto.json?v=20261225b" as="fetch" crossorigin>
 <script type="importmap">{ "imports": { "three": "./js/vendor/three/three.module.min.js" } }</script>
 <link rel="modulepreload" href="js/vendor/three/three.module.min.js">
 <link rel="modulepreload" href="js/vendor/three/three.core.min.js">
-<link rel="modulepreload" href="js/rosto3d.js?v=20261224k">
-<!-- os complementos do three também vêm adiantados: antes só eram pedidos depois que o rosto3d.js chegava (uma volta a mais na rede) -->
+<link rel="modulepreload" href="js/rosto3d.js?v=20261225b">
 <link rel="modulepreload" href="js/vendor/three/addons/loaders/GLTFLoader.js">
 <link rel="modulepreload" href="js/vendor/three/addons/libs/meshopt_decoder.module.js">
 <link rel="modulepreload" href="js/vendor/three/addons/environments/RoomEnvironment.js">
 <link rel="modulepreload" href="js/vendor/three/addons/utils/BufferGeometryUtils.js">
 </head>
 <body>
-<!-- tela de carregamento com o jogo do dentinho (fecha sozinha quando o 3D fica pronto) -->
-<script src="js/carregando.js?v=20261224k"></script>
-
+<script src="js/carregando.js?v=20261225b"></script>
 <header class="barra">
   <a class="marca" href="index.html">Raiz Odontologia<small>Implante e reabilitação · São Paulo</small></a>
   <div class="acoes">
@@ -47,18 +41,15 @@
     <a class="bt cheio" href="#" data-zap="Olá, quero agendar uma avaliação de ponte dentária.">Agendar avaliação</a>
   </div>
 </header>
-
 <main>
-  <!-- O MESMO ROSTO 3D: o vão de um dente, e a ponte que o fecha apoiada nos vizinhos; depois os 4 passos -->
   <section class="palco trat-palco" id="palco">
     <div class="palco-fixo com-rosto perto" id="palcoFixo">
       <figure class="rosto3d" id="rosto3d">
         <div class="rosto3d-corpo">
-          <img class="r-pele" src="img/rosto-pele.webp?v=20261224k" width="864" height="1080" alt="Rosto feminino em 3D, de olhos fechados e boca fechada">
+          <img class="r-pele" src="img/rosto-pele.webp?v=20261225b" width="864" height="1080" alt="Rosto feminino em 3D, de olhos fechados e boca fechada">
         </div>
         <figcaption>Ilustração</figcaption>
       </figure>
-
       <div class="texto-palco">
         <div class="bloco hero on" data-bloco="0">
           <p class="trilha"><a href="index.html">Início</a> · Perdi dentes · Ponte</p>
@@ -96,7 +87,6 @@
       <ol class="barra-paradas" aria-hidden="true"><li><span></span></li><li><span></span></li><li><span></span></li><li><span></span></li></ol>
     </div>
   </section>
-
   <section class="secao papel">
     <h2>Para quem é.</h2>
     <div class="para-quem">
@@ -104,7 +94,6 @@
       <div><h3>Pede mais cuidado</h3><ul><li>Vizinhos saudáveis e sem restauração: desgastá-los pesa contra.</li><li>Gengiva inflamada: trata primeiro.</li><li>Nesses casos o <a href="implante.html">implante</a> costuma ser o caminho.</li></ul></div>
     </div>
   </section>
-
   <section class="secao">
     <h2>Ponte ou implante?</h2>
     <div class="para-quem">
@@ -112,7 +101,6 @@
       <div><h3>Implante</h3><ul><li>Leva alguns meses, porque o osso precisa se firmar.</li><li>Tem uma cirurgia pequena.</li><li>Não mexe nos vizinhos.</li></ul></div>
     </div>
   </section>
-
   <section class="secao papel">
     <h2>Vai doer?</h2>
     <p class="lead">O desgaste é feito com anestesia. Costuma ser assim:</p>
@@ -122,7 +110,6 @@
       <li><b>Depois que a ponte assenta</b>A sensibilidade passa e a mordida é ajustada.</li>
     </ol>
   </section>
-
   <section class="secao">
     <h2>Perguntas sobre ponte.</h2>
     <div class="faq">
@@ -132,7 +119,6 @@
       <details><summary>E se faltarem mais dentes?</summary><p>A ponte serve para espaços pequenos. Com mais dentes faltando, o caminho costuma ser <a href="implante.html">implante</a> ou <a href="protese.html">prótese</a>.</p></details>
     </div>
   </section>
-
   <section class="secao fecho papel">
     <h2>Comece mandando uma foto do espaço.</h2>
     <p class="lead">A mensagem já sai dizendo que é sobre ponte.</p>
@@ -140,32 +126,29 @@
     <a class="bt" href="tratamentos.html">Ver outros tratamentos</a>
   </section>
 </main>
-
 <footer class="rodape">Raiz Odontologia é uma clínica fictícia. Site de demonstração, sem atendimento real.</footer>
 <a class="bt cheio zap-fixo" href="#" data-zap="Olá, quero agendar uma avaliação de ponte dentária.">Agendar avaliação</a>
-
-
-<script type="module" src="js/rosto3d.js?v=20261224k"></script>
-<script src="js/idiomas.js?v=20261224k"></script>
-<script src="js/comum.js?v=20261224k"></script>
-<script src="js/passos.js?v=20261224k"></script>
+<script type="module" src="js/rosto3d.js?v=20261225b"></script>
+<script src="js/idiomas.js?v=20261225b"></script>
+<script src="js/comum.js?v=20261225b"></script>
+<script src="js/passos.js?v=20261225b"></script>
 <script>
 (function () {
-  let comPonte = false;
-  function estadoDe(k, q) {
-    if (k === 0) return comPonte ? { vao: 1, prepara: 1, ponte: 1 } : { vao: 1 };   // antes e depois
-    if (k === 1) return { vao: 1 };                                                    // o espaço
-    if (k === 2) return { vao: 1, prepara: 1 };                                        // os vizinhos desgastados
-    if (k === 3) return q < 0.25 ? { vao: 1, prepara: 1 } : { vao: 1, prepara: 1, ponte: 1 };   // a ponte sobe e encaixa
-    return q < 0.5 ? { vao: 1, prepara: 1, ponte: 1 } : { vao: 1, prepara: 1, ponte: 1, recua: 1 };
-  }
-  const passos = Passos.liga({ i: 1, estadoDe });
-  function atualiza() {
-    document.querySelectorAll("#vista button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.valor === "ponte") === comPonte)));
-    passos.atualiza();
-  }
-  Passos.troca(document.getElementById("vista"), (v) => { comPonte = v === "ponte"; atualiza(); });
-  atualiza();
+let comPonte = false;
+function estadoDe(k, q) {
+if (k === 0) return comPonte ? { vao: 1, prepara: 1, ponte: 1 } : { vao: 1 };
+if (k === 1) return { vao: 1 };
+if (k === 2) return { vao: 1, prepara: 1 };
+if (k === 3) return q < 0.25 ? { vao: 1, prepara: 1 } : { vao: 1, prepara: 1, ponte: 1 };
+return q < 0.5 ? { vao: 1, prepara: 1, ponte: 1 } : { vao: 1, prepara: 1, ponte: 1, recua: 1 };
+}
+const passos = Passos.liga({ i: 1, estadoDe });
+function atualiza() {
+document.querySelectorAll("#vista button").forEach((b) => b.setAttribute("aria-pressed", String((b.dataset.valor === "ponte") === comPonte)));
+passos.atualiza();
+}
+Passos.troca(document.getElementById("vista"), (v) => { comPonte = v === "ponte"; atualiza(); });
+atualiza();
 })();
 </script>
 </body>

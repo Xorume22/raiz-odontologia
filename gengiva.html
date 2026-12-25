@@ -19,27 +19,21 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="stylesheet" href="site.css?v=20261224k">
-<!-- com WebGL a ilustração parada não aparece: o rosto 3D nasce sozinho. Se em 12 s o 3D não chegar, a ilustração volta -->
+<link rel="stylesheet" href="site.css?v=20261225b">
 <script>if(window.WebGLRenderingContext){var h=document.documentElement,volta=function(){if(!document.querySelector(".vivo"))h.classList.remove("tem3d")};h.classList.add("tem3d","abrindo");setTimeout(volta,25000);setTimeout(function(){if(!document.querySelector(".tela-carga"))h.classList.remove("abrindo")},4000);addEventListener("error",function(e){if(/rosto3d|three|GLTF|module specifier|WebGL/i.test((e.filename||"")+" "+(e.message||"")))volta()})}</script>
-<!-- o modelo (1,5 MB) e o three começam a baixar já, junto com a página, sem esperar um script chamar o outro -->
-<script src="js/nivel.js?v=20261224k"></script>
-<link rel="preload" href="modelo/rosto.json?v=20261224k" as="fetch" crossorigin>
-<!-- o mapa do three precisa vir antes de qualquer script de módulo, inclusive os pré-carregados (senão o 3D não abre) -->
+<script src="js/nivel.js?v=20261225b"></script>
+<link rel="preload" href="modelo/rosto.json?v=20261225b" as="fetch" crossorigin>
 <script type="importmap">{ "imports": { "three": "./js/vendor/three/three.module.min.js" } }</script>
 <link rel="modulepreload" href="js/vendor/three/three.module.min.js">
 <link rel="modulepreload" href="js/vendor/three/three.core.min.js">
-<link rel="modulepreload" href="js/rosto3d.js?v=20261224k">
-<!-- os complementos do three também vêm adiantados: antes só eram pedidos depois que o rosto3d.js chegava (uma volta a mais na rede) -->
+<link rel="modulepreload" href="js/rosto3d.js?v=20261225b">
 <link rel="modulepreload" href="js/vendor/three/addons/loaders/GLTFLoader.js">
 <link rel="modulepreload" href="js/vendor/three/addons/libs/meshopt_decoder.module.js">
 <link rel="modulepreload" href="js/vendor/three/addons/environments/RoomEnvironment.js">
 <link rel="modulepreload" href="js/vendor/three/addons/utils/BufferGeometryUtils.js">
 </head>
 <body>
-<!-- tela de carregamento com o jogo do dentinho (fecha sozinha quando o 3D fica pronto) -->
-<script src="js/carregando.js?v=20261224k"></script>
-
+<script src="js/carregando.js?v=20261225b"></script>
 <header class="barra">
   <a class="marca" href="index.html">Raiz Odontologia<small>Implante e reabilitação · São Paulo</small></a>
   <div class="acoes">
@@ -47,18 +41,15 @@
     <a class="bt cheio" href="#" data-zap="Olá, minha gengiva está sangrando. Quero agendar uma avaliação.">Agendar avaliação</a>
   </div>
 </header>
-
 <main>
-  <!-- O MESMO ROSTO 3D: a pele fica transparente e a gengiva aparece inteira; a pessoa arrasta de saudável a inflamada -->
   <section class="palco trat-palco" id="palco">
     <div class="palco-fixo com-rosto perto" id="palcoFixo">
       <figure class="rosto3d" id="rosto3d">
         <div class="rosto3d-corpo">
-          <img class="r-pele" src="img/rosto-pele.webp?v=20261224k" width="864" height="1080" alt="Rosto feminino em 3D, de olhos fechados e boca fechada">
+          <img class="r-pele" src="img/rosto-pele.webp?v=20261225b" width="864" height="1080" alt="Rosto feminino em 3D, de olhos fechados e boca fechada">
         </div>
         <figcaption>Ilustração</figcaption>
       </figure>
-
       <div class="texto-palco">
         <div class="bloco hero on" data-bloco="0">
           <p class="trilha"><a href="index.html">Início</a> · Dor ou problema · Gengiva</p>
@@ -98,7 +89,6 @@
       <ol class="barra-paradas" aria-hidden="true"><li><span></span></li><li><span></span></li><li><span></span></li><li><span></span></li></ol>
     </div>
   </section>
-
   <section class="secao papel">
     <h2>Sinais para não deixar passar.</h2>
     <div class="para-quem">
@@ -106,7 +96,6 @@
       <div><h3>Mais avançado (periodontite)</h3><ul><li>Gengiva que desce e deixa o dente mais comprido.</li><li>Dente mole ou mudando de lugar.</li><li>Pus ou dor ao mastigar.</li></ul></div>
     </div>
   </section>
-
   <section class="secao">
     <h2>Por que tratar cedo.</h2>
     <div class="para-quem">
@@ -114,7 +103,6 @@
       <div><h3>Periodontite</h3><ul><li>A inflamação chega ao osso que segura o dente.</li><li>O osso perdido não volta sozinho. O tratamento ajuda a parar a perda.</li></ul></div>
     </div>
   </section>
-
   <section class="secao papel">
     <h2>Vai doer?</h2>
     <p class="lead">A limpeza por baixo da gengiva é feita com anestesia quando precisa. Costuma ser assim:</p>
@@ -124,7 +112,6 @@
       <li><b>Depois de algumas semanas</b>A gengiva para de sangrar.</li>
     </ol>
   </section>
-
   <section class="secao">
     <h2>Perguntas sobre gengiva.</h2>
     <div class="faq">
@@ -134,7 +121,6 @@
       <details><summary>É de família?</summary><p>Pode ser. Cigarro, diabetes e gravidez também aumentam a chance. Nesses casos, as revisões costumam ser mais frequentes.</p></details>
     </div>
   </section>
-
   <section class="secao fecho papel">
     <h2>Comece contando o que você notou.</h2>
     <p class="lead">Sangramento, dente mole, gengiva descendo. A mensagem já sai dizendo que é sobre gengiva.</p>
@@ -142,34 +128,31 @@
     <a class="bt" href="tratamentos.html">Ver outros tratamentos</a>
   </section>
 </main>
-
 <footer class="rodape">Raiz Odontologia é uma clínica fictícia. Site de demonstração, sem atendimento real.</footer>
 <a class="bt cheio zap-fixo" href="#" data-zap="Olá, minha gengiva está sangrando. Quero agendar uma avaliação.">Agendar avaliação</a>
-
-
-<script type="module" src="js/rosto3d.js?v=20261224k"></script>
-<script src="js/idiomas.js?v=20261224k"></script>
-<script src="js/comum.js?v=20261224k"></script>
-<script src="js/passos.js?v=20261224k"></script>
+<script type="module" src="js/rosto3d.js?v=20261225b"></script>
+<script src="js/idiomas.js?v=20261225b"></script>
+<script src="js/comum.js?v=20261225b"></script>
+<script src="js/passos.js?v=20261225b"></script>
 <script>
 (function () {
-  const faixa = document.getElementById("inflama"), faixaTxt = document.getElementById("faixaTxt");
-  const vista = { vepele: 1 };   // pele transparente: a gengiva aparece inteira
-  function estadoDe(k, q) {
-    if (k === 0) return { ...vista, inflama: Math.round(+faixa.value) / 100 };
-    if (k === 1) return { ...vista, inflama: 1 };                                          // a gengiva inflamada, de perto
-    if (k === 2) return { ...vista, inflama: 0.85 };
-    if (k === 3) return { ...vista, inflama: Math.round(100 * Math.max(0, 0.85 - q * 1.1)) / 100 };   // a rolagem é o tempo: desinflama
-    return q < 0.5 ? { ...vista } : { recua: 1, labios: "sorriso" };
-  }
-  const passos = Passos.liga({ i: 1, estadoDe });
-  function texto() {
-    const v = +faixa.value;
-    faixa.style.setProperty("--v", v + "%");
-    faixaTxt.textContent = T(v < 25 ? "Saudável: rosa, firme e sem sangrar." : v < 75 ? "Começando a inflamar: borda vermelha perto do dente." : "Inflamada: vermelha, inchada e brilhante. Sangra ao escovar.");
-  }
-  faixa.addEventListener("input", () => { document.body.classList.add("mexeu"); texto(); passos.atualiza(); });
-  texto();
+const faixa = document.getElementById("inflama"), faixaTxt = document.getElementById("faixaTxt");
+const vista = { vepele: 1 };
+function estadoDe(k, q) {
+if (k === 0) return { ...vista, inflama: Math.round(+faixa.value) / 100 };
+if (k === 1) return { ...vista, inflama: 1 };
+if (k === 2) return { ...vista, inflama: 0.85 };
+if (k === 3) return { ...vista, inflama: Math.round(100 * Math.max(0, 0.85 - q * 1.1)) / 100 };
+return q < 0.5 ? { ...vista } : { recua: 1, labios: "sorriso" };
+}
+const passos = Passos.liga({ i: 1, estadoDe });
+function texto() {
+const v = +faixa.value;
+faixa.style.setProperty("--v", v + "%");
+faixaTxt.textContent = T(v < 25 ? "Saudável: rosa, firme e sem sangrar." : v < 75 ? "Começando a inflamar: borda vermelha perto do dente." : "Inflamada: vermelha, inchada e brilhante. Sangra ao escovar.");
+}
+faixa.addEventListener("input", () => { document.body.classList.add("mexeu"); texto(); passos.atualiza(); });
+texto();
 })();
 </script>
 </body>
